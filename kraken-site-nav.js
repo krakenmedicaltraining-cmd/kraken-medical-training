@@ -17,7 +17,7 @@
     })[char]);
 
   const currentPage =
-    (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    (location.pathname.split("/").filter(Boolean).pop() || "index.html").toLowerCase().replace(/^(?!.*\.html$)(.+)$/, "$1.html");
 
   async function getCategories(table) {
     try {
@@ -56,7 +56,7 @@
 
     const active = physical
       ? isActive("in-person-training.html", "in-person-course.html")
-      : isActive("courses.html", "course.html");
+      : isActive("courses.html", "course.html", "course-preview.html");
 
     return `
       <div class="ksn-drop ${active ? "active" : ""}">
@@ -118,30 +118,31 @@
             </span>
           </a>
 
-          <nav class="ksn-nav" aria-label="Primary navigation">
+          <nav id="ksn-primary" class="ksn-nav" aria-label="Primary navigation">
             <a class="ksn-link ${isActive("index.html") ? "active" : ""}" href="index.html">Home</a>
 
             ${buildMegaMenu("CPD Courses", "courses.html", cpdCategories, false)}
             <a class="ksn-link ${isActive("collections.html", "collection.html") ? "active" : ""}" href="collections.html">Collections</a>
             ${buildMegaMenu("In-Person Training", "in-person-training.html", physicalCategories, true)}
 
-            <a class="ksn-link ${isActive("instructor-tools.html") ? "active" : ""}" href="instructor-tools.html">Instructor tools</a>
+            <a class="ksn-link ${isActive("instructor-tools.html", "instructor-package.html") ? "active" : ""}" href="instructor-tools.html">Instructor tools</a>
             <a class="ksn-link ${isActive("library.html") ? "active" : ""}" href="library.html">Library</a>
             <a class="ksn-link ${isActive("journal.html", "journal-item.html") ? "active" : ""}" href="journal.html">News</a>
             <a class="ksn-link ${isActive("games.html") ? "active" : ""}" href="games.html">Simulations</a>
-            <a class="ksn-link ${isActive("dashboard.html") ? "active" : ""}" href="dashboard.html">My mission</a>
+            <a class="ksn-link ${isActive("dashboard.html") ? "active" : ""}" href="dashboard.html">Learner Hub</a>
           </nav>
 
           <div class="ksn-actions">
             <a class="ksn-search" href="courses.html" aria-label="Search training" title="Search training">⌕</a>
-            <a class="ksn-profile" href="profile.html" aria-label="My profile" title="My profile">CB</a>
+            <a class="ksn-profile" href="profile.html" aria-label="My profile" title="My profile">Account</a>
           </div>
 
-          <button class="ksn-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+          <button class="ksn-mobile-toggle" type="button" aria-controls="ksn-primary" aria-label="Open navigation" aria-expanded="false">☰</button>
         </div>
       </header>
     `;
 
+    mount.querySelectorAll("a.ksn-link.active").forEach(a=>a.setAttribute("aria-current","page"));
     const nav = mount.querySelector(".ksn-nav");
     const mobileButton = mount.querySelector(".ksn-mobile-toggle");
 
@@ -150,6 +151,7 @@
         const open = nav.classList.toggle("open");
         mobileButton.setAttribute("aria-expanded", String(open));
         mobileButton.textContent = open ? "×" : "☰";
+        mobileButton.setAttribute("aria-label",open?"Close navigation":"Open navigation");
       });
     }
 
@@ -158,17 +160,19 @@
       if (!trigger) return;
 
       trigger.addEventListener("click", event => {
-        if (window.innerWidth > 980) return;
-
         event.preventDefault();
+        mount.querySelectorAll(".ksn-drop").forEach(other=>{if(other!==drop){other.classList.remove("mobile-open");other.querySelector("button").setAttribute("aria-expanded","false");}});
         const open = drop.classList.toggle("mobile-open");
         trigger.setAttribute("aria-expanded", String(open));
       });
     });
 
+    function closeMenus(){mount.querySelectorAll(".ksn-drop").forEach(d=>{d.classList.remove("mobile-open");d.querySelector("button").setAttribute("aria-expanded","false");});nav.classList.remove("open");mobileButton.setAttribute("aria-expanded","false");mobileButton.setAttribute("aria-label","Open navigation");mobileButton.textContent="☰";}
+    document.addEventListener("click",e=>{if(!mount.contains(e.target))closeMenus();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mount.contains(document.activeElement)){const trigger=document.activeElement.closest(".ksn-drop")?.querySelector("button");closeMenus();if(trigger&&window.innerWidth>1200)trigger.focus();else if(window.innerWidth<=1200)mobileButton.focus();}});
     mount.querySelectorAll(".ksn-nav a").forEach(link => {
       link.addEventListener("click", () => {
-        if (window.innerWidth > 980 || !nav || !mobileButton) return;
+        if (window.innerWidth > 1200 || !nav || !mobileButton) return;
         nav.classList.remove("open");
         mobileButton.setAttribute("aria-expanded", "false");
         mobileButton.textContent = "☰";
