@@ -6,6 +6,7 @@
   const params = new URLSearchParams(window.location.search);
   const courseId = params.get("course") || params.get("id");
   const certificateCode = params.get("code");
+  const classroomId = params.get("classroom");
 
   function showStatus(message) {
     const status = $("#certificateStatus");
@@ -64,7 +65,43 @@
     document.title = (data.course_title || "Course") + " Certificate | Kraken Medical Training";
   }
 
+  async function loadClassroomCertificate() {
+    const {data: auth, error: authError} = await supabaseClient.auth.getSession();
+    if (authError) throw authError;
+    if (!auth.session) {
+      localStorage.setItem("kmtReturnTo", window.location.pathname + window.location.search);
+      window.location.href = "student-login.html"; return;
+    }
+    const {data, error} = await supabaseClient.from("training_classroom_certificates")
+      .select("learner_name,course_title,training_date,instructor_name,location_name,expires_at,certificate_code,is_internal,revoked")
+      .eq("id", classroomId).maybeSingle();
+    if (error) throw error;
+    if (!data) { showStatus("Certificate not found or access denied."); return; }
+    $("#learnerName").textContent = data.learner_name;
+    $("#courseTitle").textContent = data.course_title;
+    $("#trainingDate").textContent = "Completed " + formatDate(data.training_date);
+    $("#instructorName").textContent = data.instructor_name ? "Instructor: " + data.instructor_name : "";
+    $("#locationName").textContent = data.location_name ? "Location: " + data.location_name : "";
+    $("#duration").textContent = "Classroom & practical";
+    $("#finalScore").textContent = "Practical assessment passed";
+    $("#expiryDate").textContent = data.expires_at ? "Expires " + formatDate(data.expires_at) : "No expiry";
+    $("#certificateCode").textContent = "Certificate code: " + data.certificate_code;
+    const expired = data.expires_at && new Date(data.expires_at + "T23:59:59") < new Date();
+    const warning = [data.is_internal ? "TEST — NOT A VALID QUALIFICATION" : "", data.revoked ? "REVOKED — NOT VALID" : expired ? "EXPIRED" : ""].filter(Boolean).join(" · ");
+    $("#certificateValidity").textContent = warning || "Classroom training certificate";
+    if (warning) {
+      const banner = document.createElement("strong");
+      banner.textContent = warning;
+      banner.className = "certificate-warning";
+      $("#certificateInner").prepend(banner);
+    }
+    $("#certificateStatus").hidden = true;
+    $("#certificateCard").hidden = false;
+    document.title = data.course_title + " Certificate | Kraken Medical Training";
+  }
+
   async function initialiseCertificate() {
+    if (classroomId) { await loadClassroomCertificate(); return; }
     if (certificateCode) { showStatus("Loading certificate…"); await loadManualCertificate(); return; }
     const { data: sessionData, error: sessionError } =
       await supabaseClient.auth.getSession();
@@ -111,7 +148,7 @@
       certificate.course_title || "Completed course";
 
     const issued = formatDate(certificate.issued_at);
-    $("#issuedDate").textContent =
+    ($("#trainingDate") || $("#issuedDate")).textContent =
       issued ? `Issued ${issued}` : "Certificate issued";
 
     $("#finalScore").textContent =
@@ -133,7 +170,7 @@
   }
 
   $("#printCertificate")
-    ?.addEventListener("click", () => window.print());
+    ?.addEventListener("click", () => { if (!$("#certificateCard").hidden) window.print(); });
 
   initialiseCertificate().catch(error => {
     console.error("Certificate error:", error);
