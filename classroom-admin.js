@@ -11,9 +11,9 @@ async function certificateControls(panel,r,s,history){
 const box=el(panel,"section","");el(box,"h4","Certificate sign-off");
 const msg=el(box,"p","Checking eligibility…");
 try{
-const existing=check(await supabaseClient.from("training_classroom_certificates").select("certificate_code,issued_at,expires_at,is_internal,revoked").eq("booking_id",r.booking_id).maybeSingle());
+const existing=check(await supabaseClient.from("training_classroom_certificates").select("id,certificate_code,issued_at,expires_at,is_internal,revoked").eq("booking_id",r.booking_id).maybeSingle());
 if(!box.isConnected)return;
-if(existing){el(box,"p",existing.is_internal?"TEST — NOT A VALID QUALIFICATION":"Classroom certificate");msg.textContent=existing.revoked?"Certificate revoked":"Certificate issued";el(box,"p",existing.certificate_code);el(box,"p","Issued: "+date(existing.issued_at));el(box,"p","Expiry: "+(existing.expires_at||"No expiry"));return;}
+if(existing){el(box,"p",existing.is_internal?"TEST — NOT A VALID QUALIFICATION":"Classroom certificate");msg.textContent=existing.revoked?"Certificate revoked":"Certificate issued";el(box,"p",existing.certificate_code);el(box,"p","Issued: "+date(existing.issued_at));el(box,"p","Expiry: "+(existing.expires_at||"No expiry"));const link=el(box,"a","View certificate / Print / Save PDF");link.href="certificate.html?classroom="+encodeURIComponent(existing.id);link.target="_blank";link.rel="noopener noreferrer";return;}
 if(s.is_internal)el(box,"p","INTERNAL TEST — no genuine qualification will be issued.");
 const requirements=[["Confirmed booking",r.booking_status==="confirmed"],["Attendance recorded",["present","late"].includes(attendance.get(r.booking_id)?.status)],["Latest assessment passed",history[0]?.outcome==="pass"],["Session started",s.status==="published"&&new Date(s.starts_at)<=new Date()],["Session finished (or internal test)",s.is_internal||new Date(s.ends_at)<=new Date()]];
 for(const [label,ok] of requirements)el(box,"p",(ok?"✓ ":"✗ ")+label);
