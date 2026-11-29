@@ -17,40 +17,44 @@
   <!-- Shared public shell must load after page styles -->
   <link rel="stylesheet" href="kraken-public.css">
   <link rel="stylesheet" href="kraken-site-nav.css">
-</head>
+<style>
+.courses-body main{background:#f6f9f6;min-width:0}.courses-body .catalogue-hero{min-height:0!important;padding:36px 0 42px!important;background:radial-gradient(ellipse at 85% 30%,#164b40,transparent 60%),#071b19!important}.courses-body .catalogue-hero:before,.courses-body .catalogue-hero:after{display:none}.courses-body .catalogue-hero>.kc-intro{width:min(1200px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}.courses-body .catalogue-hero h1{font:800 clamp(2.2rem,4vw,3.5rem)/1.12 Inter,sans-serif;letter-spacing:-.04em;text-transform:none;margin:8px 0 12px}.courses-body .catalogue-hero p:last-child{font-size:1rem;max-width:680px}.courses-body .catalogue-basket-link{white-space:nowrap;position:relative;margin:0;color:#fff;border-color:#80a69b;min-height:44px}.courses-body .catalogue-tools{width:min(1200px,calc(100% - 48px));margin:24px auto 0;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(120px,1fr)) auto;gap:10px;padding:12px;border-radius:12px;box-shadow:none}.courses-body .catalogue-tools select,.courses-body .catalogue-search input{min-height:46px;font-size:.9rem;min-width:0}.courses-body .catalogue-search{border-radius:8px;padding:0 12px;min-width:0}.courses-body .catalogue-tools select{border-radius:8px!important;width:100%}.courses-body #clearFilters{background:white;color:#087d68;border:1px solid #d6e3de;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}.courses-body .catalogue-content{width:min(1200px,calc(100% - 48px));margin:30px auto 80px}.courses-body .catalogue-heading{align-items:center;margin-bottom:18px}.courses-body .catalogue-heading h2{font:750 clamp(1.4rem,3vw,2rem)/1.2 Inter,sans-serif;text-transform:none;letter-spacing:-.03em}.courses-body .course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.courses-body .catalogue-card{display:flex;flex-direction:column;min-width:0;border-radius:14px;box-shadow:none}.courses-body .catalogue-card:hover{transform:none;box-shadow:0 5px 18px #102b3510}.courses-body .catalogue-art{min-height:0;aspect-ratio:16/8;flex:none;background-color:#0b3029}.courses-body .catalogue-icon{width:40px;height:40px;border-radius:8px;font-size:.85rem}.courses-body .catalogue-card-body{display:flex;flex-direction:column;flex:1;padding:18px;gap:10px}.courses-body .catalogue-card h3{font:750 1.15rem/1.35 Inter,sans-serif;margin:0;overflow-wrap:anywhere}.courses-body .catalogue-card p{font-size:.9rem;color:#526964}.courses-body .catalogue-meta{margin:0}.courses-body .catalogue-pill{font-size:.73rem}.courses-body .catalogue-price{margin-top:auto;padding-top:10px;color:#102b35;font-size:1.15rem;display:block}.courses-body .catalogue-open{margin:0;padding:12px 14px;border:1px solid #d6e3de;border-radius:8px;color:#087d68;min-height:44px}.courses-body .catalogue-add-basket{margin:0;background:#55dfbd;min-height:44px}.courses-body main :focus-visible{outline:3px solid #087d68;outline-offset:3px}.kc-footer{padding:24px max(16px,calc((100% - 1200px)/2));background:#071b19;color:#d3e4df;display:flex;flex-wrap:wrap;gap:18px}.kc-footer a{color:#d3e4df}.kc-footer strong{margin-right:auto}@media(max-width:900px){.courses-body .catalogue-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.courses-body .catalogue-search{grid-column:1/-1}.courses-body .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.courses-body .catalogue-hero>.kc-intro,.courses-body .catalogue-tools,.courses-body .catalogue-content{width:calc(100% - 32px)}.courses-body .catalogue-hero>.kc-intro{align-items:flex-start;flex-direction:column;gap:16px}.courses-body .catalogue-hero{padding:28px 0!important}.courses-body .course-grid{grid-template-columns:1fr}.courses-body .catalogue-heading>span{font-size:.85rem;white-space:nowrap}.courses-body .catalogue-tools select{font-size:.8rem}.courses-body .catalogue-art{aspect-ratio:16/7}.kc-footer{padding-bottom:80px}}@media(prefers-reduced-motion:reduce){.courses-body .catalogue-card{transition:none}}
+</style></head>
 
 <body class="k-v11 courses-body kraken-public-page">
 
   <div data-kraken-site-nav></div>
 
   <main>
-    <section class="catalogue-hero">
+    <section class="catalogue-hero"><div class="kc-intro">
       <div>
         <p class="catalogue-kicker">ONLINE MEDICAL LEARNING</p>
         <h1>CPD Courses</h1>
         <p>
-          Build your clinical knowledge with focused online medical learning,
-          interactive scenarios and downloadable field resources.
+          Explore self-paced medical courses, quizzes and learning resources. Find the right training for your next step.
         </p>
       </div>
-      <a class="catalogue-basket-link" href="basket.html">🛒 View basket</a>
+      <a class="catalogue-basket-link" href="basket.html">View basket →</a></div>
     </section>
 
     <section class="catalogue-tools" aria-label="CPD course filters">
       <label class="catalogue-search">
         <span>⌕</span>
-        <input id="courseSearch" type="search" placeholder="Search CPD courses" autocomplete="off">
+        <input aria-label="Search CPD courses" id="courseSearch" type="search" placeholder="Search CPD courses" autocomplete="off">
       </label>
 
       <select id="categoryFilter" aria-label="Filter by clinical area">
         <option value="">All clinical areas</option>
       </select>
+      <select id="accessFilter" aria-label="Filter by course access"><option value="">All access types</option><option value="free">Free courses</option><option value="paid">Paid courses</option></select>
+      <select id="sortFilter" aria-label="Sort courses"><option value="">Default order</option><option value="az">Title A–Z</option><option value="price">Price: low to high</option></select>
+      <button type="button" id="clearFilters">Reset filters</button>
     </section>
 
     <section class="catalogue-content">
       <div class="catalogue-heading">
         <div>
-          <p class="catalogue-kicker">AVAILABLE NOW</p>
+          
           <h2 id="catalogueTitle">All CPD Courses</h2>
         </div>
         <span id="courseCount">Loading…</span>
@@ -60,7 +64,7 @@
         <div class="catalogue-loading">Loading CPD courses…</div>
       </div>
     </section>
-  </main>
+  </main><footer class="kc-footer"><strong>Kraken Medical Training</strong><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="membership.html">Membership</a><a href="dashboard.html">Learner Hub</a></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
@@ -70,6 +74,6 @@
   <script src="data.js"></script>
   <script src="common.js"></script>
   <script src="basket.js?v=20261121-slugfix"></script>
-  <script src="courses.js"></script>
+  <script src="courses.js?v=25.0.2"></script>
 </body>
 </html>
