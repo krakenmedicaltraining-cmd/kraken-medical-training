@@ -707,20 +707,12 @@ function renderPlayer() {
     0
   );
 
-  const heroImage =
-    course.banner_url ||
-    course.banner ||
-    course.thumbnail_url ||
-    course.thumbnail ||
-    "";
-
-  const style = heroImage
-    ? `style="--hero-image:linear-gradient(90deg,rgba(3,11,8,.97),rgba(3,11,8,.78) 50%,rgba(3,11,8,.25)),url('${safe(heroImage)}')"`
-    : "";
-
+  const heroImage = course.thumbnail_url || course.thumbnail || course.banner_url || course.banner || "";
+  let thumbnailUrl = "";
+  try { const u = new URL(heroImage, location.origin); if (heroImage && ["https:", "http:"].includes(u.protocol)) thumbnailUrl = u.href; } catch {}
   playerRoot.innerHTML = `
     <div class="kp-learning">
-    <section class="course-hero" ${style}>
+    <section class="course-hero">
       <div class="course-hero-copy">
         <a class="kp-learning-back" href="dashboard.html">← Learner Hub</a>
         <div class="hero-tags">
@@ -770,6 +762,7 @@ function renderPlayer() {
           </a>
         </div>
       </div>
+      ${thumbnailUrl ? `<div class="kp-course-thumbnail"><img src="${safe(thumbnailUrl)}" alt="" width="240" height="240"></div>` : ""}
     </section>
 
     <section class="player-progress-wrap">
