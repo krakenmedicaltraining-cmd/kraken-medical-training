@@ -13,6 +13,7 @@ function renderLibrary() {
   });
 
   const grid = $("#libraryGrid");
+  $("#libraryCount").textContent = items.length + (items.length === 1 ? " resource" : " resources");
   if (!items.length) {
     grid.innerHTML = `<div class="empty-panel">No matching resources found.</div>`;
     return;
@@ -25,7 +26,7 @@ function renderLibrary() {
       <h3>${escapeHtml(r.title)}</h3>
       <p>${escapeHtml(r.description)}</p>
       <div class="resource-card-actions">
-        ${r.private_drive ? `<span class="tag">${r.access_type==="free"?"Free · sign in":r.access_type==="paid"?"£"+(Number(r.price_pence)/100).toFixed(2)+" · included with membership":"Members only"}</span>${r.access_type==="paid"&&!canDownload(r)?`<button class="button" data-add-resource="${escapeHtml(r.id)}">+ Add to basket</button>`:""}${canDownload(r)?`<button class="button" data-drive-download="${escapeHtml(r.id)}">Secure download</button>`:r.access_type==="members_only"?`<a class="button" href="membership.html">Join membership</a>`:""}` : `<a class="small-button" href="${escapeHtml(resourcePreviewUrl(r))}" target="_blank" rel="noopener">Preview</a><a class="button" href="${escapeHtml(resourceDownloadUrl(r))}" target="_blank" rel="noopener">Open / download</a>`}
+        ${r.private_drive ? `<span class="tag">${r.access_type==="free"?"Free · sign in":r.access_type==="paid"?"£"+(Number(r.price_pence)/100).toFixed(2)+" · included with membership":"Members only"}</span>${r.access_type==="paid"&&!canDownload(r)?`<button class="button" data-add-resource="${escapeHtml(r.id)}">+ Add to basket</button>`:""}${canDownload(r)?`<button class="button" data-drive-download="${escapeHtml(r.id)}">Secure download</button>`:r.access_type==="members_only"?`<a class="button" href="membership.html">Join membership</a>`:""}` : `<span class="tag">Public resource</span><a class="small-button" href="${escapeHtml(resourcePreviewUrl(r))}" target="_blank" rel="noopener">Preview</a><a class="button" href="${escapeHtml(resourceDownloadUrl(r))}" target="_blank" rel="noopener">Open / download</a>`}
       </div>
     </article>`).join("");
 }
@@ -47,6 +48,7 @@ function renderLibrary() {
 $("#librarySearch").addEventListener("input", renderLibrary);
 $("#libraryCategory").addEventListener("change", renderLibrary);
 $("#libraryType").addEventListener("change", renderLibrary);
+$("#libraryReset").addEventListener("click",()=>{for(const id of ["librarySearch","libraryCategory","libraryType"])document.getElementById(id).value="";renderLibrary();});
 
 $("#libraryGrid").addEventListener("click",async event=>{
  const add=event.target.closest("[data-add-resource]");if(add){const r=publicResources.find(r=>r.id===add.dataset.addResource);if(KrakenBasket.addResource(r)){add.textContent="Added to basket";add.disabled=true;}else{add.textContent="Could not add";}return;}
