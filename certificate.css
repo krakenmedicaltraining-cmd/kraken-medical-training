@@ -409,3 +409,6 @@ code{font-size:11px}
 
   code{font-size:6.5pt!important}
 }
+
+.certificate-warning{position:relative;z-index:3;color:#a01818;border:2px solid currentColor;padding:6px 12px;margin-bottom:12px;font-size:16px;text-align:center}
+@media print{.certificate-warning{font-size:11pt;margin-bottom:2mm;padding:1mm 3mm}}
