@@ -53,10 +53,10 @@
       : "Open a course today to begin a learning streak.";
   }
 
-  async function getClassroomCertificates(userId) {
+  async function getClassroomCertificates(userId, internal=false) {
     const {data,error}=await supabaseClient.from("training_classroom_certificates")
-      .select("id,course_id,course_title,learner_name,certificate_code,issued_at,expires_at,revoked")
-      .eq("learner_id",userId).eq("is_internal",false);
+      .select("id,course_id,course_title,learner_name,certificate_code,issued_at,expires_at,revoked,is_internal")
+      .eq("learner_id",userId).eq("is_internal",internal);
     if(error) throw error;
     return (data||[]).map(c=>({...c,classroom:true}));
   }
@@ -65,7 +65,7 @@
     const list = $("#certificateList");
     const count = $("#certificateCount");
 
-    if (count) count.textContent = certificates.length;
+    if (count) count.textContent = certificates.filter(c=>!c.is_internal).length;
 
     if (!certificates.length) {
       list.innerHTML = `
@@ -85,7 +85,7 @@
       const learner = certificate.learner_name || profile?.display_name || "Learner";
       const score = certificate.classroom ? "Practical pass" : certificate.final_score == null ? "Course passed" : certificate.final_score + "%";
       const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-      const status = certificate.classroom ? (certificate.revoked ? "Revoked — not valid" : certificate.expires_at && certificate.expires_at < today ? "Expired" : "Valid") : "Completed";
+      const status = certificate.is_internal ? "TEST — NOT VALID" : certificate.classroom ? (certificate.revoked ? "Revoked — not valid" : certificate.expires_at && certificate.expires_at < today ? "Expired" : "Valid") : "Completed";
       const code = certificate.certificate_code || certificate.id || "Certificate";
       const issued = formatCertificateDate(certificate.issued_at);
       const href = certificate.classroom ? `certificate.html?classroom=${encodeURIComponent(certificate.id)}` : `certificate.html?course=${encodeURIComponent(certificate.course_id)}`;
@@ -120,7 +120,7 @@
           <div class="mission-certificate-details">
             <div class="mission-certificate-heading">
               <div>
-                <span class="eyebrow">${certificate.classroom ? "CLASSROOM & PRACTICAL" : "ONLINE COURSE CERTIFICATE"}</span>
+                <span class="eyebrow">${certificate.is_internal ? "INTERNAL TEST — NOT A VALID QUALIFICATION" : certificate.classroom ? "CLASSROOM & PRACTICAL" : "ONLINE COURSE CERTIFICATE"}</span>
                 <h3>${escape(title)}</h3>
               </div>
               <span class="mission-certificate-score">${escape(score)}</span>
@@ -355,8 +355,39 @@
     let classroomError=false;
     try { classroomCertificates=await getClassroomCertificates(session.user.id); }
     catch(error){ classroomError=true; console.warn("Classroom certificates:",error); }
-    renderCertificates([...certificates,...classroomCertificates].sort((a,b)=>new Date(b.issued_at)-new Date(a.issued_at)), profile);
-    if(classroomError){const notice=document.createElement("p");notice.textContent="Unable to load classroom certificates. Please refresh or contact support.";$("#certificateList").append(notice);}
+    const baseCertificates=[...certificates,...classroomCertificates];
+    const renderCombined=(tests=[])=>{
+      renderCertificates([...baseCertificates,...tests].sort((a,b)=>new Date(b.issued_at)-new Date(a.issued_at)),profile);
+      if(classroomError){const notice=document.createElement("p");notice.textContent="Unable to load classroom certificates. Please refresh or contact support.";$("#certificateList").append(notice);}
+    };
+    renderCombined();
+    try {
+      const admin=await supabaseClient.rpc("kraken_is_admin");
+      if(!admin.error && admin.data===true){
+        const list=$("#certificateList");
+        const controls=document.createElement("div");
+        controls.style.cssText="margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap";
+        const label=document.createElement("label");
+        const toggle=document.createElement("input");
+        toggle.type="checkbox";
+        label.append(toggle,document.createTextNode(" Show my internal test certificates (admin preview)"));
+        const message=document.createElement("span");
+        message.setAttribute("role","status");
+        controls.append(label,message);
+        list.before(controls);
+        toggle.onchange=async()=>{
+          toggle.disabled=true;
+          try{
+            if(toggle.checked){
+              const tests=await getClassroomCertificates(session.user.id,true);
+              renderCombined(tests);
+              message.textContent=tests.length+" internal test certificate(s) — excluded from earned count.";
+            }else{renderCombined();message.textContent="";}
+          }catch(error){toggle.checked=false;renderCombined();message.textContent="Unable to load test certificates.";console.warn(error);}
+          finally{toggle.disabled=false;}
+        };
+      }
+    }catch(error){console.warn("Admin certificate preview:",error);}
     await renderAchievements();
   }
 
