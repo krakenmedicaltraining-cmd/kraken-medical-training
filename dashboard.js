@@ -56,7 +56,7 @@
   async function getClassroomCertificates(userId, internal=false) {
     const {data,error}=await supabaseClient.from("training_classroom_certificates")
       .select("id,course_id,course_title,learner_name,certificate_code,issued_at,expires_at,revoked,is_internal")
-      .eq("learner_id",userId).eq("is_internal",internal);
+      .eq("learner_id",userId).eq("is_internal",internal).or("revoked.is.null,revoked.eq.false");
     if(error) throw error;
     return (data||[]).map(c=>({...c,classroom:true}));
   }
