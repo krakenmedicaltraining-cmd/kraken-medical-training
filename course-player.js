@@ -719,8 +719,10 @@ function renderPlayer() {
     : "";
 
   playerRoot.innerHTML = `
+    <div class="kp-learning">
     <section class="course-hero" ${style}>
       <div class="course-hero-copy">
+        <a class="kp-learning-back" href="dashboard.html">← Learner Hub</a>
         <div class="hero-tags">
           <span class="hero-tag">
             ${safe(course.category || "Medical training")}
@@ -781,6 +783,7 @@ function renderPlayer() {
       </div>
     </section>
 
+    <div class="kp-mobile-nav"><button type="button" id="mobileLessons" aria-controls="lessonSidebar" aria-expanded="false">☰ Course lessons</button><span id="mobileLessonPosition"></span></div>
     <div class="player-layout">
       <aside class="lesson-sidebar" id="lessonSidebar">
         <div class="sidebar-head">
@@ -803,13 +806,7 @@ function renderPlayer() {
       </section>
     </div>
 
-    <button
-      class="mobile-lessons-button"
-      id="mobileLessons"
-      aria-label="Open lesson list"
-    >
-      ☰
-    </button>
+    </div>
   `;
 
   document
@@ -822,9 +819,9 @@ function renderPlayer() {
   document
     .querySelector("#mobileLessons")
     ?.addEventListener("click", () => {
-      document
-        .querySelector("#lessonSidebar")
-        ?.classList.toggle("open");
+      const sidebar = document.querySelector("#lessonSidebar");
+      const open = sidebar.classList.toggle("open");
+      document.querySelector("#mobileLessons").setAttribute("aria-expanded", String(open));
     });
 
   renderLessonList();
@@ -881,6 +878,8 @@ function renderLessonList() {
         document
           .querySelector("#lessonSidebar")
           ?.classList.remove("open");
+        document.querySelector("#mobileLessons")?.setAttribute("aria-expanded","false");
+        document.querySelector("#lessonView")?.scrollIntoView({block:"start"});
       });
     });
 }
@@ -961,6 +960,8 @@ function selectLesson(index) {
     </div>
   `;
 
+  const position = document.querySelector("#mobileLessonPosition");
+  if(position) position.textContent = "Lesson "+(playerState.activeIndex+1)+" of "+lessons.length;
   restoreReflectionAnswers();
   bindKnowledgeChecks();
   updateLessonGate();
@@ -969,14 +970,14 @@ function selectLesson(index) {
     .querySelector("#previousLesson")
     ?.addEventListener(
       "click",
-      () => selectLesson(playerState.activeIndex - 1)
+      () => { selectLesson(playerState.activeIndex - 1); document.querySelector("#lessonView")?.scrollIntoView({block:"start"}); }
     );
 
   document
     .querySelector("#nextLesson")
     ?.addEventListener(
       "click",
-      () => { if (requireLessonKnowledge()) selectLesson(playerState.activeIndex + 1); }
+      () => { if (requireLessonKnowledge()) { selectLesson(playerState.activeIndex + 1); document.querySelector("#lessonView")?.scrollIntoView({block:"start"}); } }
     );
 
   document
@@ -1194,11 +1195,12 @@ function renderResources(resources) {
     unique.push(resource);
   });
 
+  if (!unique.length) return "";
   return `
     <section class="player-panel">
       <div class="panel-heading">
         <div>
-          <span class="lesson-kicker">Field kit</span>
+          <span class="lesson-kicker">Course resources</span>
           <h3>Downloads</h3>
         </div>
 
@@ -1319,6 +1321,7 @@ function collectSimulations() {
 function renderSimulationPanel() {
   const simulations =
     collectSimulations();
+  if (!simulations.length) return "";
 
   return `
     <section class="player-panel">
@@ -1370,7 +1373,7 @@ function renderCertificatePanel() {
       <div class="certificate-card">
         <div>
           <span class="lesson-kicker">
-            Mission reward
+            Course completion
           </span>
 
           <h3>
