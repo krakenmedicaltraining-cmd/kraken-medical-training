@@ -145,9 +145,9 @@
     const categories = [...new Set(simulations.map(i => i.category).filter(Boolean))].sort();
 
     $("#simulationFilters").innerHTML = [
-      `<button class="simulation-filter active" data-category="">All</button>`,
+      `<button class="simulation-filter active" aria-pressed="true" data-category="">All</button>`,
       ...categories.map(category =>
-        `<button class="simulation-filter" data-category="${escape(category)}">${escape(category)}</button>`
+        `<button class="simulation-filter" aria-pressed="false" data-category="${escape(category)}">${escape(category)}</button>`
       )
     ].join("");
 
@@ -155,7 +155,7 @@
       button.onclick = () => {
         activeCategory = button.dataset.category || "";
         document.querySelectorAll(".simulation-filter").forEach(item =>
-          item.classList.toggle("active", item === button)
+          {item.classList.toggle("active", item === button);item.setAttribute("aria-pressed",String(item===button));}
         );
         render();
       };
@@ -166,22 +166,11 @@
     const description = String(item.description || "").trim() ||
       "Enter this interactive scenario and put your clinical decision-making to the test.";
 
-    const art = item.thumbnail
-      ? `style="background-image:linear-gradient(180deg,rgba(4,20,16,.02),rgba(4,20,16,.56)),url('${escape(item.thumbnail)}')"`
-      : "";
-
+    const art = item.thumbnail ? `<img class="ks-image" src="${escape(item.thumbnail)}" alt="" loading="lazy">` : "";
     return `
       <article class="card simulation-card">
-        <div class="simulation-art" ${art}>
-          <span class="simulation-source">KRAKEN SIM</span>
-          <span class="simulation-controller">◆</span>
-          <div class="simulation-art-title">
-            <small>INTERACTIVE SCENARIO</small>
-            <h3>${escape(item.title)}</h3>
-          </div>
-        </div>
-
-        <div class="simulation-copy">
+        <div class="simulation-art"><div class="ks-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h6M10 9v6M16 10h1M18 14h1"/></svg><strong>KRAKEN SIM</strong><small>INTERACTIVE SCENARIO</small></div>${art}</div>
+        <div class="simulation-copy"><h3>${escape(item.title)}</h3>
           <div class="simulation-meta">
             <span>${escape(item.category)}</span>
             <span>${escape(item.difficulty)}</span>
@@ -218,10 +207,12 @@
       return (!activeCategory || item.category === activeCategory) && haystack.includes(search);
     });
 
+    $("#simulationCount").textContent = filtered.length + (filtered.length === 1 ? " simulation" : " simulations");
     $("#games").innerHTML = filtered.length
       ? filtered.map(card).join("")
       : `<div class="empty-panel">No simulations match this search.</div>`;
 
+    $("#games").querySelectorAll(".ks-image").forEach(img=>{const fallback=()=>img.remove();img.addEventListener("error",fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();});
     document.querySelectorAll("[data-launch-simulation]").forEach(link => {
       link.addEventListener("click", () => {
         if (window.KrakenAchievements) {
@@ -246,6 +237,7 @@
 
   $("#simulationSearch").addEventListener("input", render);
 
+  $("#simulationReset").addEventListener("click",()=>{activeCategory="";$("#simulationSearch").value="";buildFilters();render();});
   load().catch(error => {
     console.error(error);
     $("#games").innerHTML = `<div class="empty-panel">${escape(error.message)}</div>`;
