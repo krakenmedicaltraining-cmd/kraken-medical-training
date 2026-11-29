@@ -263,8 +263,7 @@
     $("#featuredCourseCategory").textContent =
       category.toUpperCase();
 
-    $("#featuredCourseArtTitle").innerHTML =
-      artTitle(title);
+    $("#featuredCourseArtTitle").textContent = title;
 
     $("#featuredCourseStatus").textContent =
       progress.percent >= 100
@@ -766,7 +765,7 @@
       renderHomeInstructorPackages(instructorPackages);
       renderLatestJournal(journalItems);
 
-      if (featuredCourse) {
+      if (featuredCourse && $("#featuredCourseTitle")) {
         const featuredProgress =
           await getFeaturedProgress(featuredCourse, session);
 
@@ -774,6 +773,8 @@
           featuredCourse,
           featuredProgress
         );
+        if ($("#featuredWrap")) $("#featuredWrap").hidden = false;
+        if ($("#continue")) $("#continue").hidden = false;
       } else {
         renderEmptyFeaturedCourse();
       }
