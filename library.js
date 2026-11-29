@@ -21,7 +21,7 @@ function renderLibrary() {
 
   grid.innerHTML = items.map(r => `
     <article class="card resource-card">
-      ${r.thumbnail_url ? `<img class="library-thumbnail" src="${escapeHtml(r.thumbnail_url)}" alt="${escapeHtml(r.title)}">` : `<span class="resource-type-icon">${escapeHtml((r.resource_type || "R").slice(0,3).toUpperCase())}</span>`}
+       <div class="kl-thumbnail-frame"><div class="kl-thumbnail-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2h8l4 4v16H6z M14 2v5h5 M9 12h6 M9 16h6"/></svg><strong>${escapeHtml(r.resource_type || "Resource")}</strong><span>KRAKEN MEDICAL TRAINING</span></div>${r.thumbnail_url ? `<img class="library-thumbnail" src="${escapeHtml(r.thumbnail_url)}" alt="${escapeHtml(r.title)}">` : ""}</div>
       <span class="tag">${escapeHtml(r.resource_type)} · ${escapeHtml(r.category)}</span>
       <h3>${escapeHtml(r.title)}</h3>
       <p>${escapeHtml(r.description)}</p>
@@ -29,6 +29,7 @@ function renderLibrary() {
         ${r.private_drive ? `<span class="tag">${r.access_type==="free"?"Free · sign in":r.access_type==="paid"?"£"+(Number(r.price_pence)/100).toFixed(2)+" · included with membership":"Members only"}</span>${r.access_type==="paid"&&!canDownload(r)?`<button class="button" data-add-resource="${escapeHtml(r.id)}">+ Add to basket</button>`:""}${canDownload(r)?`<button class="button" data-drive-download="${escapeHtml(r.id)}">Secure download</button>`:r.access_type==="members_only"?`<a class="button" href="membership.html">Join membership</a>`:""}` : `<span class="tag">Public resource</span><a class="small-button" href="${escapeHtml(resourcePreviewUrl(r))}" target="_blank" rel="noopener">Preview</a><a class="button" href="${escapeHtml(resourceDownloadUrl(r))}" target="_blank" rel="noopener">Open / download</a>`}
       </div>
     </article>`).join("");
+  grid.querySelectorAll(".library-thumbnail").forEach(img=>{const fallback=()=>img.remove();img.addEventListener("error",fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();});
 }
 
 (async function () {
