@@ -28,12 +28,16 @@
     return `journal-item.html?slug=${encodeURIComponent(item.slug)}`;
   }
 
+  function cover(item) {
+    return `<div class="kj-cover"><div class="kj-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg><strong>KRAKEN NEWS</strong><small>MEDICAL TRAINING</small></div>${item.cover_image_url ? `<img src="${escapeHtml(item.cover_image_url)}" alt="" loading="lazy">` : ""}</div>`;
+  }
+  function checkCovers(root) {
+    root.querySelectorAll(".kj-cover img").forEach(img=>{const fallback=()=>img.remove();img.addEventListener("error",fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();});
+  }
   function itemCard(item) {
     return `
       <article class="journal-card">
-        ${item.cover_image_url
-          ? `<img src="${escapeHtml(item.cover_image_url)}" alt="">`
-          : ""}
+        ${cover(item)}
 
         <div class="journal-copy">
           <span class="type-badge">
@@ -82,9 +86,7 @@
     $("#featuredSection").hidden = false;
 
     $("#featuredItem").innerHTML = `
-      ${item.cover_image_url
-        ? `<img src="${escapeHtml(item.cover_image_url)}" alt="">`
-        : ""}
+      ${cover(item)}
 
       <div class="featured-copy">
         <span class="type-badge">
@@ -111,6 +113,7 @@
         </p>
       </div>
     `;
+    checkCovers($("#featuredItem"));
   }
 
   function renderItems() {
@@ -143,9 +146,11 @@
       );
     });
 
+    $("#journalCount").textContent = filteredItems.length + (filteredItems.length === 1 ? " item" : " items");
     $("#journalGrid").innerHTML = filteredItems.length
       ? filteredItems.map(itemCard).join("")
       : `<div class="j-empty">No matching content.</div>`;
+    checkCovers($("#journalGrid"));
   }
 
   async function loadJournalItems() {
@@ -245,6 +250,7 @@
   $("#journalCategory")
     .addEventListener("change", renderItems);
 
+  $("#journalReset").addEventListener("click",()=>{$("#journalSearch").value="";$("#journalType").value="";$("#journalCategory").value="";renderItems();});
   Promise.all([
     loadJournalItems(),
     showJournalAdminButton()
