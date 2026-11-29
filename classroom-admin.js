@@ -53,7 +53,42 @@ save.onclick=async()=>{if(save.disabled||saving||selected!==s.id||!panel.isConne
 await certificateControls(panel,r,s,history);
 }catch(e){msg.textContent=e.message;}
 }
-function learners(){const list=$("classroomLearners");list.replaceChildren();const q=$("classroomSearch").value.toLowerCase().trim();const items=rows.filter(r=>r.booking_status==="confirmed"&&((r.learner_name||"")+" "+(r.email||"")).toLowerCase().includes(q));if(!items.length)el(list,"p","No matching confirmed learners.");for(const r of items){const c=el(list,"article","");el(c,"h3",r.learner_name||"Learner");el(c,"p",r.email||"");el(c,"p","Confirmed booking");attendanceControls(c,r);assessmentControls(c,r,sessions.find(s=>s.id===selected));}}
+async function signatureControls(parent,r,s){
+const box=el(parent,"section","");el(box,"h4","Digital signatures");const msg=el(box,"p","Loading signature status…");msg.setAttribute("role","status");
+try{
+const records=check(await supabaseClient.from("training_signatures").select("role,signed_at,signer_name").eq("booking_id",r.booking_id))||[];
+if(!box.isConnected)return;
+msg.textContent=records.length+" of 2 signatures recorded";
+for(const role of ["learner","instructor"]){
+const existing=records.find(x=>x.role===role);
+if(existing){el(box,"p",role+" signed: "+existing.signer_name+" · "+date(existing.signed_at));continue;}
+const button=el(box,"button","Capture "+role+" signature");button.type="button";
+button.disabled=s.status!=="published"||new Date(s.starts_at)>new Date()||!["present","late"].includes(attendance.get(r.booking_id)?.status)||(role==="instructor"&&!records.some(x=>x.role==="learner"));
+button.onclick=()=>{
+if(!box.isConnected||selected!==s.id)return;
+const dialog=document.createElement("dialog");document.body.append(dialog);dialog.style.cssText="width:min(90vw,620px);max-height:90vh;overflow:auto;padding:24px";
+el(dialog,"h2",role==="learner"?"Learner declaration":"Instructor declaration");
+el(dialog,"p",r.learner_name||"Learner");el(dialog,"p",s.in_person_courses?.title||"Training");
+const name=el(el(dialog,"label","Signer full name "),"input","");name.maxLength=150;name.autocomplete="off";
+if(role==="learner")name.value=r.learner_name||"";
+const label=el(dialog,"label","");const consent=el(label,"input","");consent.type="checkbox";label.append(document.createTextNode(role==="learner"?" I confirm that I attended and participated in this training session.":" I confirm that I witnessed the learner declaration and verified attendance."));
+const canvas=el(dialog,"canvas","");canvas.width=900;canvas.height=300;canvas.style.cssText="display:block;width:100%;height:auto;background:white;border:1px solid #888;touch-action:none;margin:12px 0";canvas.setAttribute("aria-label","Draw signature here");
+const ctx=canvas.getContext("2d");ctx.strokeStyle="#172b35";ctx.lineWidth=4;ctx.lineCap="round";let drawing=false,ink=false,last=null;
+const pos=e=>{const b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height];};
+canvas.onpointerdown=e=>{if(drawing)return;drawing=true;last=pos(e);canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(!drawing)return;const p=pos(e);if(Math.hypot(p[0]-last[0],p[1]-last[1])>1){ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();ink=true;last=p;}};
+canvas.onpointerup=canvas.onpointercancel=()=>{drawing=false;};
+const clear=el(dialog,"button","Clear");clear.type="button";clear.onclick=()=>{ctx.clearRect(0,0,900,300);ink=false;};
+const cancel=el(dialog,"button","Cancel");cancel.type="button";cancel.onclick=()=>dialog.close();
+const save=el(dialog,"button","Confirm and save signature");save.type="button";const feedback=el(dialog,"p","");feedback.setAttribute("role","status");let saving=false;
+dialog.oncancel=e=>{if(saving)e.preventDefault();};dialog.onclose=()=>dialog.remove();
+save.onclick=async()=>{if(saving)return;if(!ink||!consent.checked||!name.value.trim()){feedback.textContent="Enter name, accept declaration and sign.";return;}if(selected!==s.id||!box.isConnected){dialog.close();return;}saving=true;save.disabled=clear.disabled=cancel.disabled=name.disabled=consent.disabled=true;canvas.style.pointerEvents="none";try{check(await supabaseClient.rpc("kraken_record_training_signature",{p_booking:r.booking_id,p_role:role,p_signer_name:name.value.trim(),p_signature:canvas.toDataURL("image/png"),p_declaration:consent.checked}));dialog.close();if(box.isConnected){box.remove();await signatureControls(parent,r,s);}}catch(e){feedback.textContent=e.message||"Signature could not be saved";saving=false;save.disabled=clear.disabled=cancel.disabled=name.disabled=consent.disabled=false;canvas.style.pointerEvents="";}};
+dialog.showModal();
+};
+}
+}catch(e){msg.textContent="Signature status unavailable: "+(e.message||"Unknown error");}
+}
+function learners(){const list=$("classroomLearners");list.replaceChildren();const q=$("classroomSearch").value.toLowerCase().trim();const items=rows.filter(r=>r.booking_status==="confirmed"&&((r.learner_name||"")+" "+(r.email||"")).toLowerCase().includes(q));if(!items.length)el(list,"p","No matching confirmed learners.");for(const r of items){const c=el(list,"article","");el(c,"h3",r.learner_name||"Learner");el(c,"p",r.email||"");el(c,"p","Confirmed booking");attendanceControls(c,r);signatureControls(c,r,sessions.find(s=>s.id===selected));assessmentControls(c,r,sessions.find(s=>s.id===selected));}}
 async function open(id){if(busy)return;const s=sessions.find(x=>x.id===id);if(!s)return;const n=++gen;selected=id;detail.hidden=true;rows=[];$("classroomLearners").replaceChildren();status.textContent="Loading session…";const [r,j]=await Promise.all([supabaseClient.rpc("kraken_admin_training_register",{p_session:id}),supabaseClient.from("training_joining_instructions").select("published_text").eq("session_id",id).maybeSingle()]);if(n!==gen)return;rows=check(r)||[];const ids=rows.map(x=>x.booking_id);const ar=ids.length?check(await supabaseClient.from("training_attendance").select("*").in("booking_id",ids)):[];if(n!==gen)return;attendance=new Map((ar||[]).map(a=>[a.booking_id,a]));const instructions=check(j);$("classroomTitle").textContent=(s.is_internal?"[INTERNAL TEST] ":"")+(s.in_person_courses?.title||"Training");$("classroomMeta").textContent=date(s.starts_at)+" to "+date(s.ends_at)+" · "+[s.location_name,s.venue_address,s.instructor_name,s.status].filter(Boolean).join(" · ");$("classroomJoining").textContent=instructions?.published_text||"No published instructions.";const stats=$("classroomStats");stats.replaceChildren();const confirmed=rows.filter(x=>x.booking_status==="confirmed").length,reserved=rows.filter(x=>x.booking_status==="reserved").length;for(const [label,value] of [["Confirmed",confirmed],["Reserved",reserved],["Capacity",s.capacity],["Available",Math.max(0,s.capacity-confirmed-reserved)]]){const c=el(stats,"article","");c.className="classroom-stat";el(c,"strong",String(value));el(c,"span",label);} $("classroomSearch").value="";learners();attendanceSummary();$("attendanceAll").disabled=s.status!=="published";detail.hidden=false;status.textContent="Session loaded.";detail.scrollIntoView({behavior:"smooth",block:"start"});}
 async function load(){if(busy)return;++gen;detail.hidden=true;status.textContent="Loading sessions…";sessions=check(await supabaseClient.from("in_person_sessions").select("id,course_id,is_internal,starts_at,ends_at,location_name,venue_address,instructor_name,capacity,status,in_person_courses(title)").order("starts_at"))||[];render();status.textContent=sessions.length+" sessions loaded.";if(selected&&sessions.some(s=>s.id===selected))await open(selected);}
 (async()=>{try{if(!await requireAdmin())return;root.hidden=false;$("attendanceAll").onclick=markAll;$("attendanceExport").onclick=exportAttendance;filter.onchange=()=>{if(busy)return;++gen;selected=null;detail.hidden=true;render();status.textContent="Select a session.";};$("classroomRefresh").onclick=()=>load().catch(fail);$("classroomSearch").oninput=learners;await load();}catch(e){fail(e);}})();})();
