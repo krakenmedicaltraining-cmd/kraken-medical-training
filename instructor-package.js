@@ -54,15 +54,13 @@
 
     document.title = `${item.title} | Kraken Instructor Tools`;
 
-    const artStyle = item.cover_image_url
-      ? `style="background-image:linear-gradient(180deg,rgba(6,27,36,.03),rgba(6,27,36,.32)),url('${esc(item.cover_image_url)}')"`
-      : "";
+    const art = item.cover_image_url ? `<img class="kip-cover" src="${esc(item.cover_image_url)}" alt="">` : "";
 
     $("#packageRoot").innerHTML = `
       <section class="it-product-hero">
-        <div class="it-product-art" ${artStyle}></div>
+        <div class="it-product-art"><div class="kip-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5M8 21h8M7 8h10M7 12h6"/></svg><strong>INSTRUCTOR PACKAGE</strong><small>KRAKEN MEDICAL TRAINING</small></div>${art}</div>
 
-        <div class="it-product-copy">
+        <div class="it-product-copy"><a class="kip-back" href="instructor-tools.html">← All teaching packages</a>
           <span class="it-eyebrow">${esc(item.category || "Instructor package")}</span>
           <h1>${esc(item.title)}</h1>
           <p>${esc(item.subtitle || item.description || "")}</p>
@@ -81,9 +79,10 @@
         </div>
       </section>
 
+      <div class="kip-layout"><nav class="kip-nav" aria-label="Package contents"><strong>Package contents</strong>${item.description ? `<a href="#overview">Overview</a>` : ""}${sections.map((section,i)=>`<a href="#section-${i}">${esc(section.title)}</a>`).join("")}<a href="#resources">Downloads and links (${resources.length})</a></nav><div class="kip-content">
       ${item.description
         ? `
-          <section class="it-section">
+          <section class="it-section" id="overview">
             <span class="it-eyebrow">ABOUT THIS PACKAGE</span>
             <h2>Overview</h2>
             <div class="it-section-content">${esc(item.description)}</div>
@@ -91,8 +90,8 @@
         `
         : ""}
 
-      ${sections.map(section => `
-        <section class="it-section">
+      ${sections.map((section,i) => `
+        <section class="it-section" id="section-${i}">
           <span class="it-eyebrow">${esc(section.section_type || "Instructor notes")}</span>
           <h2>${esc(section.title)}</h2>
           <div class="it-section-content">${esc(section.content)}</div>
@@ -127,8 +126,10 @@
             : `<div class="it-empty">No downloadable resources have been added yet.</div>`
           }
         </div>
-      </section>
+      </section></div></div>
     `;
+    const img = $("#packageRoot .kip-cover");
+    if(img){const fallback=()=>img.remove();img.addEventListener("error",fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();}
   }
 
   load().catch(error => {
