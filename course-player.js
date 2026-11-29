@@ -641,8 +641,8 @@ async function initialisePlayer() {
 
     if (!access.ok) {
       const signedIn = Boolean(playerState.session?.user);
-      if (course.access_type === "paid" && signedIn) {
-        return showPaidCourseCheckout(course, access.reason);
+      if (course.access_type === "paid") {
+        return showPaidCourseCheckout(course, access.reason, signedIn);
       }
       return showError(
         "Course locked",
@@ -1431,23 +1431,37 @@ async function renderProfile() {
 
 const KRAKEN_CHECKOUT_WORKER = "https://kraken-payments.krakenmedicaltraining.workers.dev";
 
-function showPaidCourseCheckout(course, reason) {
+function showPaidCourseCheckout(course, reason, signedIn = true) {
   const amount = Number(course.price_pence);
   const validPrice = Number.isSafeInteger(amount) && amount > 0;
   const priceText = validPrice ? "£" + (amount / 100).toFixed(2) : "Price unavailable";
+  const image = course.banner_url || course.banner || course.thumbnail_url || course.thumbnail || "";
+  let imageUrl = "";
+  try { const u = new URL(image, location.origin); if(image && ["https:","http:"].includes(u.protocol)) imageUrl=u.href; } catch {}
   playerRoot.innerHTML = `
-    <section class="player-error">
-      <h1>Course locked</h1>
-      <p>${safe(reason || "An active purchase is required to access this course.")}</p>
-      <p><strong>${safe(priceText)}</strong></p>
-      <button class="player-button" id="addCourseToBasket" type="button"
-        ${validPrice ? "" : "disabled"}>Add to basket</button>
-      <button class="player-button" id="repurchaseCourse" type="button"
-        ${validPrice ? "" : "disabled"}>Buy now</button>
-      <p><a href="basket.html">View basket</a></p>
-      <p id="repurchaseMessage" role="status" aria-live="polite"></p>
-      <p><a href="courses.html">Browse courses</a></p>
-    </section>
+    <div class="kp-preview">
+      <section class="kp-hero"><div class="kp-wrap">
+        <a class="kp-back" href="courses.html">← All CPD courses</a>
+        <div class="kp-tags"><span>${safe(course.category || "Medical training")}</span><span>${safe(course.difficulty || "All levels")}</span><span>${safe(course.estimated_time || "Self-paced")}</span></div>
+        <h1>${safe(course.title || "Medical training course")}</h1>
+        ${course.subtitle ? `<p>${safe(course.subtitle)}</p>` : ""}
+      </div></section>
+      <div class="kp-wrap kp-layout">
+        <div class="kp-info">
+          <section class="kp-panel"><h2>About this course</h2><p class="kp-description">${safe(course.description || course.subtitle || "Explore this online medical training course.")}</p></section>
+          <section class="kp-panel"><h2>Learning experience</h2><div class="kp-features"><div><strong>Online learning</strong><p>Study at your own pace.</p></div><div><strong>Progress tracking</strong><p>Return to your learning through the Learner Hub.</p></div></div></section>
+          <p class="kp-disclaimer">Educational training. Follow current authorised clinical guidance and local policy.</p>
+        </div>
+        <aside class="kp-panel kp-purchase">
+          ${imageUrl ? `<img class="kp-cover" src="${safe(imageUrl)}" alt="" loading="lazy">` : ""}
+          <span class="kp-label">Individual course access</span><div class="kp-price">${safe(priceText)}</div>
+          <p>${safe(reason || "Purchase access to begin learning.")}</p>
+          ${signedIn ? `<button class="player-button" id="repurchaseCourse" type="button" ${validPrice ? "" : "disabled"}>Buy now</button><button class="player-button secondary" id="addCourseToBasket" type="button" ${validPrice ? "" : "disabled"}>Add to basket</button><a href="basket.html">View basket</a>` : `<a class="player-button" href="student-login.html">Sign in to enrol</a>`}
+          <p id="repurchaseMessage" role="status" aria-live="polite"></p>
+          <div class="kp-membership"><strong>Prefer a monthly membership?</strong><p>Explore access to published online courses.</p><a href="membership.html">View membership options →</a></div>
+        </aside>
+      </div>
+    </div>
   `;
   document.getElementById("addCourseToBasket")?.addEventListener("click", event => {
     const button = event.currentTarget;
