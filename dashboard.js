@@ -53,6 +53,14 @@
       : "Open a course today to begin a learning streak.";
   }
 
+  async function getClassroomCertificates(userId) {
+    const {data,error}=await supabaseClient.from("training_classroom_certificates")
+      .select("id,course_id,course_title,learner_name,certificate_code,issued_at,expires_at,revoked")
+      .eq("learner_id",userId).eq("is_internal",false);
+    if(error) throw error;
+    return (data||[]).map(c=>({...c,classroom:true}));
+  }
+
   function renderCertificates(certificates, profile) {
     const list = $("#certificateList");
     const count = $("#certificateCount");
@@ -75,15 +83,17 @@
     list.innerHTML = certificates.map(certificate => {
       const title = certificate.course_title || certificate.course_id || "Completed course";
       const learner = certificate.learner_name || profile?.display_name || "Learner";
-      const score = certificate.final_score ?? 100;
+      const score = certificate.classroom ? "Practical pass" : certificate.final_score == null ? "Course passed" : certificate.final_score + "%";
+      const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      const status = certificate.classroom ? (certificate.revoked ? "Revoked — not valid" : certificate.expires_at && certificate.expires_at < today ? "Expired" : "Valid") : "Completed";
       const code = certificate.certificate_code || certificate.id || "Certificate";
       const issued = formatCertificateDate(certificate.issued_at);
-      const href = `certificate.html?course=${encodeURIComponent(certificate.course_id)}`;
+      const href = certificate.classroom ? `certificate.html?classroom=${encodeURIComponent(certificate.id)}` : `certificate.html?course=${encodeURIComponent(certificate.course_id)}`;
 
       return `
         <article class="mission-certificate-card">
           <div class="mission-certificate-preview">
-            <span class="mission-certificate-earned">✓ Completed</span>
+            <span class="mission-certificate-earned">${escape(status)}</span>
 
             <div class="mission-certificate-brand">
               <img src="assets/kraken-medical-logo.png" alt="">
@@ -103,21 +113,22 @@
             <div class="mission-certificate-preview-footer">
               <span>${escape(issued)}</span>
               <b>KMT</b>
-              <span>${escape(score)}%</span>
+              <span>${escape(score)}</span>
             </div>
           </div>
 
           <div class="mission-certificate-details">
             <div class="mission-certificate-heading">
               <div>
-                <span class="eyebrow">COURSE CERTIFICATE</span>
+                <span class="eyebrow">${certificate.classroom ? "CLASSROOM & PRACTICAL" : "ONLINE COURSE CERTIFICATE"}</span>
                 <h3>${escape(title)}</h3>
               </div>
-              <span class="mission-certificate-score">${escape(score)}%</span>
+              <span class="mission-certificate-score">${escape(score)}</span>
             </div>
 
             <div class="mission-certificate-meta">
               <span>Issued ${escape(issued)}</span>
+              ${certificate.classroom ? `<span>${certificate.expires_at ? "Expires "+escape(formatCertificateDate(certificate.expires_at)) : "No expiry"}</span>` : ""}
               <span class="mission-certificate-code" title="${escape(code)}">${escape(code)}</span>
             </div>
 
@@ -340,7 +351,12 @@
           <a class="button" href="courses.html">Browse courses</a>
         </div>`;
 
-    renderCertificates(certificates, profile);
+    let classroomCertificates=[];
+    let classroomError=false;
+    try { classroomCertificates=await getClassroomCertificates(session.user.id); }
+    catch(error){ classroomError=true; console.warn("Classroom certificates:",error); }
+    renderCertificates([...certificates,...classroomCertificates].sort((a,b)=>new Date(b.issued_at)-new Date(a.issued_at)), profile);
+    if(classroomError){const notice=document.createElement("p");notice.textContent="Unable to load classroom certificates. Please refresh or contact support.";$("#certificateList").append(notice);}
     await renderAchievements();
   }
 
