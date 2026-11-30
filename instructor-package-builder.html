@@ -10,26 +10,17 @@
   <link rel="stylesheet" href="instructor-tools.css">
   <link rel="stylesheet" href="kraken-global.css">
   <link rel="stylesheet" href="admin-nav.css">
-</head>
-<body>
-<header class="it-topbar">
-  <a class="it-brand" href="instructor-tools.html">
-    <img src="assets/kraken-medical-logo.png" alt="">
-    <span>Package Builder</span>
-  </a>
-  <nav>
-    <a href="instructor-tools.html">Public library</a>
-    <a href="admin-hub.html">Admin hub</a>
-    <a href="instructor.html">Instructor hub</a>
-  </nav>
-  <button class="it-top-button secondary" id="signOut">Sign out</button>
-</header>
+<style>
+body.ipb-redesign{background:#f6f9f6;color:#102b35}.ipb-redesign .it-hero{max-width:1280px;margin:24px auto 0;padding:28px;background:radial-gradient(ellipse at 85% 30%,#164b40,transparent 65%),#071b19;border-radius:14px}.ipb-redesign .it-hero h1{font:800 clamp(2rem,4vw,3rem)/1.15 Inter,system-ui,sans-serif;text-transform:none;color:white}.ipb-redesign .it-hero p{font-size:1rem;color:#d3e4df}.ipb-redesign .ipb-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ipb-redesign .ipb-links a,.ipb-redesign .ipb-links button{border:1px solid #71968b;border-radius:8px;padding:10px 14px;background:transparent;color:white;text-decoration:none}.ipb-redesign .it-shell{max-width:1328px;padding:20px 24px 60px}.ipb-redesign .it-admin-layout{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:18px}.ipb-redesign .it-panel{min-width:0;border-radius:12px;box-shadow:none;padding:20px}.ipb-redesign .it-sidebar{max-height:none;overflow:visible}.ipb-redesign .it-head{align-items:center;flex-wrap:wrap;gap:12px}.ipb-redesign .it-head h2{font:750 1.4rem/1.3 Inter,system-ui,sans-serif!important;overflow-wrap:anywhere}.ipb-redesign .it-panel .it-eyebrow{color:#087d68}.ipb-redesign .it-field,.ipb-redesign label{font-size:.9rem;font-weight:650;min-width:0}.ipb-redesign .it-field input,.ipb-redesign .it-field textarea,.ipb-redesign .it-field select,.ipb-redesign #packageAdminSearch{width:100%;min-width:0;min-height:44px;border:1px solid #b5ccc3;border-radius:8px;padding:10px 12px;background:white;color:#102b35}.ipb-redesign #packageAdminSearch{margin-top:6px}.ipb-redesign .it-button{background:#087d68;border-radius:8px;min-height:44px;cursor:pointer}.ipb-redesign .it-button.secondary{background:white;color:#087d68;border:1px solid #b5ccc3}.ipb-redesign .it-button.danger{background:#fff1f0;color:#a52d35;border:1px solid #f0c8c5}.ipb-redesign #packageAdminList,.ipb-redesign #sectionRows,.ipb-redesign #resourceRows{max-height:540px;overflow:auto;scrollbar-gutter:stable;padding:4px;display:grid;gap:12px;align-content:start}.ipb-redesign .it-admin-item,.ipb-redesign .it-row-card{border-radius:10px;margin:0;min-width:0;overflow-wrap:anywhere}.ipb-redesign .it-admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ipb-redesign .it-admin-actions button,.ipb-redesign .it-admin-actions a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:8px}.ipb-redesign .it-admin-actions [data-delete]{color:#a52d35}.ipb-redesign .it-row-head{flex-wrap:wrap}.ipb-redesign .it-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ipb-redesign .it-savebar{border-radius:10px;flex-wrap:wrap;gap:12px}.ipb-redesign [hidden]{display:none!important}.ipb-redesign :focus-visible{outline:2px solid #087d68;outline-offset:3px}@media(max-width:1328px){.ipb-redesign .it-hero{margin-left:24px;margin-right:24px}}@media(max-width:950px){.ipb-redesign .it-admin-layout{grid-template-columns:1fr}.ipb-redesign #packageAdminList{max-height:300px}}@media(max-width:650px){.ipb-redesign .it-hero{margin:14px 14px 0;padding:18px}.ipb-redesign .it-shell{padding:14px}.ipb-redesign .it-panel{padding:16px}.ipb-redesign .it-row-grid{grid-template-columns:1fr}.ipb-redesign #sectionRows,.ipb-redesign #resourceRows{max-height:65vh}}
+</style></head>
+<body class="ipb-redesign">
+
 
 <section class="it-hero">
   <div class="it-hero-inner">
     <span class="it-eyebrow">INSTRUCTOR PACKAGE BUILDER</span>
-    <h1>Build teaching packages</h1>
-    <p>Create a product-style teaching package with clear descriptions, downloadable files, supporting links and reusable instructor sections.</p>
+    <h1>Instructor Package Builder</h1>
+    <p>Create and publish teaching packages, instructor content and downloadable resources.</p><div class="ipb-links"><a href="instructor-tools.html">View public library</a><button class="it-top-button secondary" id="signOut" type="button">Sign out</button></div>
   </div>
 </section>
 
@@ -44,8 +35,8 @@
         <button class="it-button" id="newPackage" type="button">+ New</button>
       </div>
 
-      <input id="packageAdminSearch" placeholder="Search packages">
-      <div class="it-admin-list" id="packageAdminList" style="margin-top:14px"></div>
+      <label for="packageAdminSearch">Search packages</label><input type="search" id="packageAdminSearch" placeholder="Title, category or status">
+      <div class="it-admin-list" id="packageAdminList" tabindex="0" role="region" aria-label="Package library" style="margin-top:14px"></div>
     </aside>
 
     <form class="it-panel" id="packageForm">
@@ -132,7 +123,7 @@
           </div>
           <button class="it-button secondary" id="addSection" type="button">+ Section</button>
         </div>
-        <div id="sectionRows"></div>
+        <label class="it-field">Search sections<input type="search" id="ipbSectionSearch" placeholder="Heading, type or content"></label><div id="sectionRows" tabindex="0" role="region" aria-label="Instructor content"></div>
       </section>
 
       <section class="it-subbuilder">
@@ -143,7 +134,7 @@
           </div>
           <button class="it-button secondary" id="addResource" type="button">+ Resource</button>
         </div>
-        <div id="resourceRows"></div>
+        <label class="it-field">Search resources<input type="search" id="ipbResourceSearch" placeholder="Title, type or description"></label><div id="resourceRows" tabindex="0" role="region" aria-label="Package resources"></div>
       </section>
 
       <div class="it-savebar">
@@ -161,5 +152,5 @@
 <script src="supabase-config.js"></script>
 <script src="instructor-package-builder.js"></script>
   <script src="admin-nav.js"></script>
-</body>
+<script>(()=>{for(const [searchId,listId,addId] of [["ipbSectionSearch","sectionRows","addSection"],["ipbResourceSearch","resourceRows","addResource"]]){const input=document.getElementById(searchId),list=document.getElementById(listId);function apply(){const q=input.value.trim().toLowerCase();for(const card of list.querySelectorAll(".it-row-card")){const values=[...card.querySelectorAll("input,textarea,select")].map(x=>x.value).join(" ");card.hidden=!values.toLowerCase().includes(q);}}input.addEventListener("input",e=>{e.stopPropagation();apply()});new MutationObserver(apply).observe(list,{childList:true});document.getElementById(addId).addEventListener("click",()=>{input.value="";apply();list.lastElementChild?.scrollIntoView({block:"nearest"});});document.getElementById("newPackage").addEventListener("click",()=>{input.value="";apply()});document.getElementById("packageForm").addEventListener("invalid",e=>{if(list.contains(e.target)&&e.target.closest(".it-row-card")?.hidden){input.value="";apply()}},true);}})();</script></body>
 </html>
