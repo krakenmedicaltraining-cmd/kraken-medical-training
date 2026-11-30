@@ -5,6 +5,7 @@
   const escape = value => escapeHtml(String(value ?? ""));
   let simulations = [];
   let activeCategory = "";
+  let loadWarning = "";
 
   const normaliseUrl = url => String(url || "").trim();
   const lessonArray = c => Array.isArray(c.lessons) ? c.lessons : [];
@@ -208,7 +209,7 @@
     $("#simulationCount").textContent = filtered.length + (filtered.length === 1 ? " simulation" : " simulations");
     $("#games").innerHTML = filtered.length
       ? filtered.map(card).join("")
-      : `<div class="empty-panel">No simulations match this search.</div>`;
+      : `<div class="empty-panel">${escape(loadWarning || "No simulations match this search.")}</div>`;
 
     $("#games").querySelectorAll(".ks-image").forEach(img=>{const fallback=()=>img.remove();img.addEventListener("error",fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();});
     document.querySelectorAll("[data-launch-simulation]").forEach(link => {
@@ -221,16 +222,14 @@
   }
 
   async function load() {
-    const courses = await getPublicCoursesOnline();
-    const lessonItems = await lessonTable(courses);
-
-    simulations = deduplicate([
-      ...courses.flatMap(course => [...legacyCourse(course), ...embedded(course)]),
-      ...lessonItems
+    const results = await Promise.allSettled([
+      (async()=>{const courses=await getPublicCoursesOnline();return deduplicate([...courses.flatMap(course=>[...legacyCourse(course),...embedded(course)]),...await lessonTable(courses)])})(),
+      (async()=>{const result=await supabaseClient.from("simulations").select("*").eq("status","published");if(result.error)throw result.error;return (result.data||[]).sort((a,b)=>Number(b.featured)-Number(a.featured)||String(b.created_at).localeCompare(String(a.created_at))).map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description}))})()
     ]);
-
-    const standalone=await supabaseClient.from("simulations").select("*").eq("status","published").order("featured",{ascending:false}).order("created_at",{ascending:false});
-    if(!standalone.error) simulations=[...standalone.data.map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description})),...simulations]; else console.warn(standalone.error);
+    simulations=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
+    if(results[1].status==="rejected"){const e=results[1].reason;console.error(e);loadWarning="Standalone simulations could not load: "+(e.message||String(e));}
+    else if(!results[1].value.length)loadWarning="No published standalone simulations returned by the database.";
+    if(results[0].status==="rejected")console.warn(results[0].reason);
     buildFilters();
     render();
   }
