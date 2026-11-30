@@ -8,23 +8,18 @@
   <link rel="stylesheet" href="kraken-v12-pages.css">
   <link rel="stylesheet" href="achievement-system.css">
   <link rel="stylesheet" href="admin-nav.css">
-</head>
-<body class="k12-shell">
-<header class="k12-topbar">
-  <a class="k12-back" href="admin.html" aria-label="Course admin">←</a>
-  <a class="k12-brand" href="index.html">
-    <span class="k12-mark">K</span>
-    <span>Instructor Hub</span>
-  </a>
-  <button class="k12-action" id="logout">Sign out</button>
-</header>
+<style>
+body.ih-redesign{background:#f6f9f6;color:#102b35}.ih-redesign .k12-main{max-width:1328px;margin:auto;padding:24px 24px 60px;overflow:visible}.ih-redesign .k12-main .k12-hero{background:radial-gradient(ellipse at 85% 30%,#164b40,transparent 65%),#071b19!important;color:#fff!important;padding:28px!important;min-height:0!important;border:0;border-radius:14px}.ih-redesign .k12-hero:after{display:none}.ih-redesign .k12-hero h1{font:800 clamp(2rem,4vw,3rem)/1.15 Inter,system-ui,sans-serif!important;color:white!important;margin:8px 0}.ih-redesign .k12-hero p{color:#d3e4df!important;font-size:1rem;margin:12px 0}.ih-redesign .k12-hero .k12-eyebrow{color:#a8e6d6!important;margin:0}.ih-redesign .k12-eyebrow:before{display:none}.ih-redesign .ih-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.ih-redesign .ih-links a,.ih-redesign .ih-links button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #71968b;border-radius:8px;background:transparent!important;color:white!important;font-weight:700;text-decoration:none}.ih-redesign .kraken-admin-nav a.kraken-admin-nav-link{color:#dce9e4!important}.ih-redesign .kraken-admin-nav a.kraken-admin-nav-link.active{color:#6de3ca!important}.ih-redesign .kraken-admin-nav a.kraken-admin-nav-link.home-link{color:#ffc0aa!important}.ih-redesign .kraken-admin-nav-brand,.ih-redesign .kraken-admin-nav-title strong,.ih-redesign .kraken-admin-nav-menu-button{color:#fff!important}.ih-redesign .k12-content{width:100%;padding:20px 0 0}.ih-redesign .k12-section{margin:18px 0 0;scroll-margin-top:90px}.ih-redesign .k12-section:not(:first-child){background:white;border:1px solid #d8e5df;border-radius:12px;padding:20px}.ih-redesign .k12-section-head{flex-wrap:wrap;margin-bottom:16px;gap:12px}.ih-redesign .k12-section-head h2{font:750 1.4rem/1.3 Inter,system-ui,sans-serif}.ih-redesign .k12-section-head .k12-eyebrow{margin:0;font-size:12px}.ih-redesign .k12-card,.ih-redesign .analytics-card,.ih-redesign .empty-panel{border-radius:12px!important;box-shadow:none!important}.ih-redesign .k12-stat{min-height:120px;padding:18px}.ih-redesign .k12-stat strong{font-size:36px;margin-top:12px}.ih-redesign .k12-stat:after{display:none}.ih-redesign .k12-panel{padding:18px}.ih-redesign .achievement-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ih-redesign .k12-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ih-redesign .k12-field{min-width:0;gap:6px}.ih-redesign .k12-field input:not([type=checkbox]),.ih-redesign .k12-field select,.ih-redesign .k12-field textarea,.ih-redesign .k12-search{min-height:44px;border-radius:8px;padding:10px 12px}.ih-redesign .k12-field textarea{min-height:90px}.ih-redesign .k12-field input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:#087d68}.ih-redesign .k12-button,.ih-redesign .small-button{background:#087d68!important;color:#fff!important;border-radius:8px!important;min-height:44px!important;box-shadow:none!important}.ih-redesign .k12-action{border-radius:8px;min-height:44px;color:#087d68}.ih-redesign .small-button.danger{background:#fff1f0!important;color:#a52d35!important;border:1px solid #efcaca!important}.ih-redesign #achievementAdminList,.ih-redesign #announcementList,.ih-redesign #courseAnalytics,.ih-redesign #certificateAdmin,.ih-redesign .k12-table-wrap{max-height:480px;overflow:auto;scrollbar-gutter:stable;align-content:start;padding:4px;box-shadow:none}.ih-redesign #announcementList,.ih-redesign #certificateAdmin{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ih-redesign .achievement-admin-item,.ih-redesign .admin-course{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;background:#f8fbf9;border:1px solid #d8e5df;border-radius:10px;padding:14px;min-width:0;overflow-wrap:anywhere}.ih-redesign .achievement-admin-item>div:last-child,.ih-redesign .admin-course>button{grid-column:1/-1}.ih-redesign .achievement-admin-item>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ih-redesign .analytics-card{padding:16px!important;min-width:0;overflow-wrap:anywhere}.ih-redesign .analytics-card h3{min-height:2.6em;font-size:1rem}.ih-redesign .k12-table-wrap th{position:sticky;top:0;background:#edf5f1;z-index:1}.ih-redesign .k12-table-wrap th,.ih-redesign .k12-table-wrap td{padding:12px}.ih-redesign :focus-visible{outline:2px solid #087d68;outline-offset:3px}@media(max-width:900px){.ih-redesign .achievement-admin-grid{grid-template-columns:1fr}}@media(max-width:650px){.ih-redesign .k12-main{padding:14px}.ih-redesign .k12-main .k12-hero{padding:16px!important}.ih-redesign .k12-section:not(:first-child){padding:14px}.ih-redesign .k12-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ih-redesign .k12-stat{padding:12px}.ih-redesign .k12-stat strong{font-size:28px}.ih-redesign .k12-form-grid,.ih-redesign #announcementList,.ih-redesign #certificateAdmin{grid-template-columns:1fr}}
+</style></head>
+<body class="k12-shell ih-redesign">
+
 
 <main class="k12-main">
   <section class="k12-hero">
     <div class="k12-hero-inner">
       <span class="k12-eyebrow">Command centre</span>
-      <h1>Instructor hub</h1>
-      <p>Manage learners, achievements, communication and course performance.</p><a class="k12-button" href="classroom-admin.html">Open classroom portal</a>
+      <h1>Instructor Hub</h1>
+      <p>Manage learners, achievements, communication and course performance.</p><div class="ih-links"><a href="classroom-admin.html">Open classroom portal</a><button id="logout" type="button">Sign out</button></div><nav class="ih-links" aria-label="Instructor sections"><a href="#achievementManager">Badges</a><a href="#ihAnnouncements">Announcements</a><a href="#ihLearners">Learners</a><a href="#ihAnalytics">Analytics</a><a href="#ihCertificates">Certificates</a></nav>
     </div>
   </section>
 
@@ -136,11 +131,11 @@
           </div>
         </form>
 
-        <div class="achievement-admin-list" id="achievementAdminList"></div>
+        <div class="achievement-admin-list" id="achievementAdminList" tabindex="0" role="region" aria-label="Badges"></div>
       </div>
     </section>
 
-    <section class="k12-section">
+    <section class="k12-section" id="ihAnnouncements">
       <div class="k12-section-head">
         <div>
           <span class="k12-eyebrow">Communication</span>
@@ -169,16 +164,16 @@
         </div>
       </form>
 
-      <div id="announcementList" class="admin-list k12-list" style="margin-top:20px"></div>
+      <div id="announcementList" tabindex="0" role="region" aria-label="Announcements" class="admin-list k12-list" style="margin-top:20px"></div>
     </section>
 
-    <section class="k12-section">
+    <section class="k12-section" id="ihLearners">
       <div class="k12-section-head">
         <div><span class="k12-eyebrow">People</span><h2>Learners</h2></div>
         <input class="k12-search" id="learnerSearch" placeholder="Search learners or courses" style="max-width:360px">
       </div>
 
-      <div class="k12-table-wrap">
+      <div class="k12-table-wrap" tabindex="0" role="region" aria-label="Learner records">
         <table class="data-table">
           <thead>
             <tr>
@@ -194,18 +189,18 @@
       </div>
     </section>
 
-    <section class="k12-section">
+    <section class="k12-section" id="ihAnalytics">
       <div class="k12-section-head">
         <div><span class="k12-eyebrow">Performance</span><h2>Course analytics</h2></div>
       </div>
-      <div id="courseAnalytics" class="analytics-grid"></div>
+      <div id="courseAnalytics" tabindex="0" role="region" aria-label="Course analytics" class="analytics-grid"></div>
     </section>
 
-    <section class="k12-section">
+    <section class="k12-section" id="ihCertificates">
       <div class="k12-section-head">
         <div><span class="k12-eyebrow">Credentials</span><h2>Certificates</h2></div>
       </div>
-      <div id="certificateAdmin" class="admin-list"></div>
+      <div id="certificateAdmin" tabindex="0" role="region" aria-label="Certificates" class="admin-list"></div>
     </section>
   </div>
 </main>
