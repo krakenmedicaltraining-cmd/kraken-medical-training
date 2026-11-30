@@ -180,19 +180,17 @@
           <p class="simulation-description">${escape(description)}</p>
 
           <a class="button simulation-launch"
-             href="${escape(item.url)}"
-             target="_blank"
-             rel="noopener"
-             data-launch-simulation="${escape(item.key)}">
-            ▶ Launch simulation
+             href="${item.standalone ? "simulation.html?id="+encodeURIComponent(item.id) : escape(item.url)}"
+             ${item.standalone ? "" : `target="_blank" rel="noopener" data-launch-simulation="${escape(item.key)}"`}>
+            ${item.standalone ? "View simulation" : "▶ Launch simulation"}
           </a>
 
-          <div class="simulation-course-link">
+          ${item.standalone ? "" : `<div class="simulation-course-link">
             <span>PART OF</span>
             <a href="course.html?id=${encodeURIComponent(item.course_id)}">
               ${escape(item.course_title)} →
             </a>
-          </div>
+          </div>`}
         </div>
       </article>`;
   }
@@ -231,6 +229,8 @@
       ...lessonItems
     ]);
 
+    const standalone=await supabaseClient.from("simulations").select("*").eq("status","published").order("featured",{ascending:false}).order("created_at",{ascending:false});
+    if(!standalone.error) simulations=[...standalone.data.map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description})),...simulations]; else console.warn(standalone.error);
     buildFilters();
     render();
   }
