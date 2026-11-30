@@ -7,18 +7,16 @@
   <link rel="stylesheet" href="kraken-v12-pages.css">
   <link rel="stylesheet" href="quiz-admin.css">
   <link rel="stylesheet" href="admin-nav.css">
-</head>
-<body>
-<header class="qa-topbar">
-  <a class="qa-brand" href="admin.html"><span>K</span><strong>Quiz Builder</strong></a>
-  <nav><a href="admin.html">Courses</a><a href="instructor.html">Instructor</a></nav>
-  <button id="signOut" class="qa-ghost">Sign out</button>
-</header>
+<style>
+.qa-redesign .qa-shell{max-width:1440px;padding:24px}.qa-redesign .qa-hero{position:relative;background:radial-gradient(ellipse at 85% 30%,#164b40,transparent 65%),#071b19;color:white;border:0;border-radius:14px;padding:28px;box-shadow:none}.qa-redesign .qa-hero h1{font:800 clamp(2rem,4vw,3rem)/1.15 Inter,system-ui,sans-serif;color:white;letter-spacing:-.035em}.qa-redesign .qa-hero p{color:#d3e4df;font-size:1rem;line-height:1.6}.qa-redesign .qa-hero .qa-eyebrow{color:#a8e6d6}.qa-redesign .qa-hero button{margin-top:16px;background:transparent;color:white;border-color:#71968b}.qa-redesign .qa-layout{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:18px}.qa-redesign .qa-panel{border-radius:12px;box-shadow:none;padding:20px;min-width:0}.qa-redesign .qa-head,.qa-redesign .qa-question-head{flex-wrap:wrap;gap:12px}.qa-redesign .qa-field{font-size:.9rem;min-width:0}.qa-redesign .qa-field input,.qa-redesign .qa-field select,.qa-redesign .qa-field textarea{border-radius:8px;min-height:44px;padding:10px 12px}.qa-redesign .qa-primary,.qa-redesign .qa-ghost,.qa-redesign .qa-danger{border-radius:8px;min-height:44px}.qa-redesign .qa-primary{background:#087d68;border-color:#087d68}.qa-redesign .qa-toggles label,.qa-redesign .qa-summary{border-radius:9px}.qa-redesign .qa-question-list{max-height:70vh;overflow:auto;scrollbar-gutter:stable;padding:4px;align-content:start}.qa-redesign .qa-question{border-radius:10px;min-width:0}.qa-redesign .qa-question-top{flex-wrap:wrap}.qa-redesign .qa-question-top strong{min-width:100px;overflow-wrap:anywhere}.qa-redesign .qa-mini{gap:8px;flex-wrap:wrap}.qa-redesign .qa-mini button{width:40px;height:40px;border-radius:8px}.qa-redesign .qa-option input[type=text]{width:100%;min-width:0;border-radius:8px}.qa-redesign .qa-actions{gap:12px}.qa-redesign [hidden]{display:none!important}.qa-redesign :focus-visible{outline:2px solid #087d68;outline-offset:3px}@media(max-width:960px){.qa-redesign .qa-layout{grid-template-columns:1fr}}@media(max-width:680px){.qa-redesign .qa-shell{padding:14px}.qa-redesign .qa-hero,.qa-redesign .qa-panel{padding:16px}.qa-redesign .qa-question-list{max-height:65vh}.qa-redesign .qa-actions{display:flex}.qa-redesign .qa-question-body{padding:12px}}
+</style></head>
+<body class="qa-redesign">
+
 <main class="qa-shell">
   <section class="qa-hero">
-    <span class="qa-eyebrow">Kraken V12.5</span>
-    <h1>Build assessments that measure learning</h1>
-    <p>Create reusable questions, control attempts and pass marks, and give learners useful feedback after every answer.</p>
+    <span class="qa-eyebrow">Training management</span>
+    <h1>Quiz Builder</h1>
+    <p>Create reusable questions, control attempts and pass marks, and give learners useful feedback after every answer.</p><button id="signOut" class="qa-ghost" type="button">Sign out</button>
   </section>
 
   <div class="qa-layout">
@@ -53,7 +51,7 @@
         <div><span class="qa-eyebrow">Question bank</span><h2>Questions</h2></div>
         <button class="qa-primary" id="addQuestion" type="button">+ Add question</button>
       </div>
-      <div id="questionList" class="qa-question-list"></div>
+      <label class="qa-field"><span>Search questions</span><input type="search" id="qaSearch" placeholder="Question text or type"></label><div id="questionList" class="qa-question-list" tabindex="0" role="region" aria-label="Scrollable question bank"></div>
       <div id="emptyQuestions" class="qa-empty">No questions yet. Add the first assessment question.</div>
 
       <div class="qa-actions">
@@ -69,4 +67,4 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="data.js"></script><script src="common.js"></script><script src="quiz-admin.js"></script>
   <script src="admin-nav.js"></script>
-</body></html>
+<script>(()=>{const input=document.getElementById("qaSearch"),list=document.getElementById("questionList");function apply(){const q=input.value.trim().toLowerCase();for(const card of list.querySelectorAll(".qa-question")){const title=card.querySelector("[data-key=question]")?.value||"",type=card.querySelector("[data-key=type]")?.selectedOptions[0]?.textContent||"";card.hidden=!(title+" "+type).toLowerCase().includes(q);}}input.addEventListener("input",apply);new MutationObserver(apply).observe(list,{childList:true});document.getElementById("courseSelect").addEventListener("change",()=>{input.value="";apply()});document.getElementById("addQuestion").addEventListener("click",()=>{input.value="";apply();list.lastElementChild?.scrollIntoView({block:"nearest"});});document.getElementById("quizForm").addEventListener("invalid",e=>{if(e.target.closest(".qa-question")?.hidden){input.value="";apply();}},true);})();</script></body></html>
