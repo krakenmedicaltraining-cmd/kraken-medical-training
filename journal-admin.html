@@ -9,23 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="journal-admin.css">
   <link rel="stylesheet" href="admin-nav.css">
-</head>
-<body>
-<header class="a-top">
-  <a class="brand" href="admin-hub.html"><b>K</b><span>News Builder</span></a>
-  <nav>
-    <a href="admin-hub.html">Admin Hub</a>
-    <a href="journal.html">Public News</a>
-    <a href="newsletter-admin.html">Mailing List</a>
-  </nav>
-  <button id="signOut" type="button">Sign out</button>
-</header>
+<style>
+body.ja-redesign{background:#f6f9f6;color:#102b35}.ja-redesign .a-shell{max-width:1328px;padding:24px 24px 60px}.ja-redesign .a-shell .hero{background:radial-gradient(ellipse at 85% 30%,#164b40,transparent 65%),#071b19;color:white;border:0;border-radius:14px;padding:28px;box-shadow:none}.ja-redesign .hero h1{font:800 clamp(2rem,4vw,3rem)/1.15 Inter,system-ui,sans-serif;color:white}.ja-redesign .hero small{color:#a8e6d6}.ja-redesign .hero p{color:#d3e4df;font-size:1rem}.ja-redesign .ja-links{display:flex;flex-wrap:wrap;gap:12px}.ja-redesign .ja-links a,.ja-redesign .ja-links button{background:transparent;color:white;border:1px solid #71968b;border-radius:8px;padding:10px 14px;text-decoration:none;min-height:44px;font-weight:650}.ja-redesign .layout{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:18px}.ja-redesign .panel{min-width:0;border-radius:12px;box-shadow:none;padding:20px}.ja-redesign .side{max-height:none;overflow:visible}.ja-redesign .head{flex-wrap:wrap;gap:12px;margin-bottom:16px}.ja-redesign .head h2{font-size:1.4rem;overflow-wrap:anywhere}.ja-redesign .a-shell label{font-size:.9rem;font-weight:650;min-width:0}.ja-redesign .a-shell input:not([type=checkbox]),.ja-redesign .a-shell select,.ja-redesign .a-shell textarea{min-height:44px;border-radius:8px;border-color:#b5ccc3;padding:10px 12px;min-width:0}.ja-redesign .side>label{margin:12px 0 6px}.ja-redesign .toggles label{border-radius:9px;align-items:flex-start}.ja-redesign .toggles input{width:18px;height:18px;min-height:0;padding:0;flex-shrink:0;accent-color:#087d68}.ja-redesign .toggles small{letter-spacing:0;text-transform:none;font-weight:500;color:#526964;display:block;margin-top:5px}.ja-redesign .toggles label:has(#sendNewsletter){grid-column:1/-1;border-color:#b5ccc3}.ja-redesign .primary,.ja-redesign #newItem{background:#087d68;color:white;border-color:#087d68;border-radius:8px;min-height:44px}.ja-redesign .danger{border-radius:8px;min-height:44px}.ja-redesign #itemList,.ja-redesign #blocks{max-height:540px;overflow:auto;scrollbar-gutter:stable;padding:4px;display:grid;gap:12px;align-content:start}.ja-redesign .item,.ja-redesign .block{margin:0;border-radius:10px;background:#f8fbf9;overflow-wrap:anywhere;min-width:0}.ja-redesign .item h3{font-size:1rem}.ja-redesign .item p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ja-redesign .item-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ja-redesign .item-actions a,.ja-redesign .item-actions button{display:flex;align-items:center;justify-content:center;border-radius:8px;min-height:40px}.ja-redesign .blockbar button{border-radius:8px;color:#087d68;min-height:44px}.ja-redesign .blockhead{flex-wrap:wrap}.ja-redesign .blockhead button{width:40px;height:40px}.ja-redesign .blockhead [data-remove]{color:#a52d35}.ja-redesign .block input+input{margin-top:8px}.ja-redesign .ja-content-title{margin:24px 0 0;font-size:1.2rem}.ja-redesign .actions{flex-wrap:wrap}.ja-redesign [hidden]{display:none!important}.ja-redesign :focus-visible{outline:2px solid #087d68;outline-offset:3px}@media(max-width:950px){.ja-redesign .layout{grid-template-columns:1fr}.ja-redesign #itemList{max-height:320px}}@media(max-width:650px){.ja-redesign .a-shell{padding:14px}.ja-redesign .a-shell .hero,.ja-redesign .panel{padding:16px}.ja-redesign .actions{display:flex}.ja-redesign #blocks{max-height:65vh}}
+</style></head>
+<body class="ja-redesign">
 
 <main class="a-shell">
   <section class="hero">
     <small>KRAKEN NEWS + NEWSLETTER</small>
-    <h1>Manage Kraken News</h1>
-    <p>Create picture-led news stories and optionally email each published story to active mailing-list subscribers.</p>
+    <h1>News &amp; Journal Admin</h1>
+    <p>Create picture-led news stories and optionally email each published story to active mailing-list subscribers.</p><div class="ja-links"><a href="journal.html">View public news</a><a href="newsletter-admin.html">Mailing list</a><button id="signOut" type="button">Sign out</button></div>
   </section>
 
   <div class="layout">
@@ -35,8 +28,8 @@
         <button id="newItem" type="button">+ New</button>
       </div>
 
-      <input id="search" placeholder="Search news">
-      <select id="filter">
+      <label for="search">Search stories</label><input id="search" type="search" placeholder="Title, category or status">
+      <label for="filter">Content type</label><select id="filter">
         <option value="">All types</option>
         <option value="news">News</option>
         <option value="article">Article</option>
@@ -47,7 +40,7 @@
         <option value="case_study">Case study</option>
       </select>
 
-      <div id="itemList"></div>
+      <div id="itemList" tabindex="0" role="region" aria-label="News story library"></div>
     </aside>
 
     <form id="itemForm" class="panel editor">
@@ -123,7 +116,7 @@
         </label>
       </div>
 
-      <div class="blockbar">
+      <h3 class="ja-content-title">Story content</h3><div class="blockbar">
         <button type="button" data-add="heading">+ Heading</button>
         <button type="button" data-add="paragraph">+ Text</button>
         <button type="button" data-add="image">+ Image</button>
@@ -134,7 +127,7 @@
         <button type="button" data-add="callout">+ Callout</button>
       </div>
 
-      <div id="blocks"></div>
+      <div id="blocks" tabindex="0" role="region" aria-label="Story content blocks"></div>
       <div id="empty" class="empty">No content blocks yet.</div>
 
       <div class="actions">
@@ -158,5 +151,5 @@
 <script src="common.js"></script>
 <script src="journal-admin.js?v=20261005-1910"></script>
 <script src="admin-nav.js"></script>
-</body>
+<script>(()=>{const list=document.getElementById("blocks");document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>list.lastElementChild?.scrollIntoView({block:"nearest"})));})();</script></body>
 </html>
