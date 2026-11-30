@@ -171,7 +171,7 @@
     return `
       <article class="card simulation-card">
         <div class="simulation-art"><div class="ks-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h6M10 9v6M16 10h1M18 14h1"/></svg><strong>KRAKEN SIM</strong><small>INTERACTIVE SCENARIO</small></div>${art}</div>
-        <div class="simulation-copy"><h3>${escape(item.title)}</h3>
+        <div class="simulation-copy">${item.featured?`<span class="ks-featured">FEATURED SIMULATION</span>`:""}<h3>${escape(item.title)}</h3>
           <div class="simulation-meta">
             <span>${escape(item.category)}</span>
             <span>${escape(item.difficulty)}</span>
@@ -226,7 +226,7 @@
       (async()=>{const courses=await getPublicCoursesOnline();return deduplicate([...courses.flatMap(course=>[...legacyCourse(course),...embedded(course)]),...await lessonTable(courses)])})(),
       (async()=>{const result=await supabaseClient.from("simulations").select("*").eq("status","published");if(result.error)throw result.error;return (result.data||[]).sort((a,b)=>Number(b.featured)-Number(a.featured)||String(b.created_at).localeCompare(String(a.created_at))).map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description}))})()
     ]);
-    simulations=results.flatMap(x=>x.status==="fulfilled"?x.value:[]);
+    simulations=results.flatMap(x=>x.status==="fulfilled"?x.value:[]).sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
     if(results[1].status==="rejected"){const e=results[1].reason;console.error(e);loadWarning="Standalone simulations could not load: "+(e.message||String(e));}
     else if(!results[1].value.length)loadWarning="No published standalone simulations returned by the database.";
     if(results[0].status==="rejected")console.warn(results[0].reason);
