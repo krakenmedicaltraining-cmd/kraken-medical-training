@@ -6,7 +6,7 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
   const escape = value => escapeHtml(String(value ?? ""));
   let simulations = [];
   let activeCategory = "";
-  let loadWarning = "";
+  let loadWarning = ""; const favourites=new Set(); let favReady=false;
 
   const normaliseUrl = url => String(url || "").trim();
   const lessonArray = c => Array.isArray(c.lessons) ? c.lessons : [];
@@ -171,7 +171,7 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
     const art = simulationImageUrl(item.thumbnail) ? `<img class="ks-image" src="${escape(simulationImageUrl(item.thumbnail))}" alt="" loading="lazy">` : "";
     return `
       <article class="card simulation-card">
-        <div class="simulation-art"><div class="ks-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h6M10 9v6M16 10h1M18 14h1"/></svg><strong>KRAKEN SIM</strong><small>INTERACTIVE SCENARIO</small></div>${art}</div>
+        <div class="simulation-art"><div class="ks-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h6M10 9v6M16 10h1M18 14h1"/></svg><strong>KRAKEN SIM</strong><small>INTERACTIVE SCENARIO</small></div>${art}${item.standalone&&favReady?`<button type="button" class="ks-star ${favourites.has(item.id)?"saved":""}" data-fav="${escape(item.id)}" aria-label="${favourites.has(item.id)?"Remove favourite":"Save favourite"}" aria-pressed="${favourites.has(item.id)}">${favourites.has(item.id)?"★":"☆"}</button>`:""}</div>
         <div class="simulation-copy">${item.featured?`<span class="ks-featured">FEATURED SIMULATION</span>`:""}<h3>${escape(item.title)}</h3>
           <div class="simulation-meta">
             <span>${escape(item.category)}</span>
@@ -233,8 +233,10 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
     if(results[0].status==="rejected")console.warn(results[0].reason);
     buildFilters();
     render();
+    try{const rows=await window.KrakenSimLibrary.records();if(rows){rows.filter(x=>x.favourite).forEach(x=>favourites.add(x.simulation_id));favReady=true;render()}}catch(e){console.warn(e)}
   }
 
+  $("#games").addEventListener("click",async e=>{const b=e.target.closest("[data-fav]");if(!b||b.disabled)return;const id=b.dataset.fav, saved=favourites.has(id);b.disabled=true;try{await window.KrakenSimLibrary.change(id,saved?"unfavourite":"favourite");if(saved)favourites.delete(id);else favourites.add(id);render();Array.from(document.querySelectorAll("[data-fav]")).find(x=>x.dataset.fav===id)?.focus()}catch(err){alert(err.message);b.disabled=false}});
   $("#simulationSearch").addEventListener("input", render);
 
   $("#simulationReset").addEventListener("click",()=>{activeCategory="";$("#simulationSearch").value="";buildFilters();render();});
