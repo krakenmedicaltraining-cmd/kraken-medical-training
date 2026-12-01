@@ -5,7 +5,7 @@ if (!window.KrakenBasket) window.KrakenBasket = (() => {
   const read = () => {
     try {
       const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(data) ? data.filter(x => ["course","resource"].includes(x?.type) && validId(x.id)).slice(0,30) : [];
+      return Array.isArray(data) ? data.filter(x => ["course","resource","simulation"].includes(x?.type) && validId(x.id)).slice(0,30) : [];
     } catch { return []; }
   };
   const emit = () => window.dispatchEvent(new Event("kraken:basket"));
@@ -18,5 +18,5 @@ if (!window.KrakenBasket) window.KrakenBasket = (() => {
     items.push({type,id:course.id});
     save(items);window.dispatchEvent(new Event("kraken:basket-added"));return true;
   };
-  return {read,addCourse:c=>add(c,"course"),addResource:r=>add(r,"resource"),remove:(id,type)=>save(read().filter(x=>x.id!==id || (type && x.type!==type))),clear:()=>save([])};
+  return {read,addCourse:c=>add(c,"course"),addResource:r=>add(r,"resource"),addSimulation:s=>add(s,"simulation"),remove:(id,type)=>save(read().filter(x=>x.id!==id || (type && x.type!==type))),clear:()=>save([])};
 })();
