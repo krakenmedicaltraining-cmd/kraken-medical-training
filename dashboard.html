@@ -32,7 +32,7 @@ body.kraken-mission-page{background:#f6f9f6;color:#102b35}.kraken-mission-page m
 .kraken-mission-page #courses .progress-track,.kraken-mission-page #purchasedCourses .progress-track{height:7px!important;margin:5px 0!important}
 .kraken-mission-page #courses .empty-panel,.kraken-mission-page #purchasedCourses .empty-panel{grid-column:1/-1}
 @media(max-width:700px){.kraken-mission-page #courses.course-grid,.kraken-mission-page #purchasedCourses.course-grid,.kraken-mission-page #certificateList.mission-certificate-grid,.kraken-mission-page #achievementCabinet.achievement-cabinet{grid-template-columns:1fr!important}.kraken-mission-page #certificateList.mission-certificate-grid{max-height:420px!important}}
-</style></head>
+</style><style>.ks-personal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-height:300px;overflow:auto}.ks-personal-list a{display:block;padding:14px;background:white;color:#087d68;border:1px solid #b5ccc3;border-radius:8px;font-weight:700}.ks-personal-list small{display:block;color:#526964;font-weight:400;margin-top:6px}</style></head>
 
 <body class="kraken-public-page kraken-mission-page">
   <div data-kraken-site-nav data-active="mission"></div>
@@ -57,7 +57,7 @@ body.kraken-mission-page{background:#f6f9f6;color:#102b35}.kraken-mission-page m
       </div>
     </section>
 
-    <section class="section" id="continueLearning">
+    <section class="section" style="margin:24px 0"><h2>My simulations</h2><div id="personalSimulations" aria-live="polite">Loading personal library…</div><a href="games.html">Browse simulations</a></section><section class="section" id="continueLearning">
       <div class="section-head">
         <h2>Continue learning</h2>
         <a class="small-button" href="courses.html">Browse CPD courses</a>
@@ -157,5 +157,5 @@ for(const [id,label,selector] of configs){
  new MutationObserver(apply).observe(root,{childList:true,subtree:true,characterData:true});apply();
 }
 })();</script>
-</body>
+<script src="simulation-library.js?v=25.1.8"></script></body>
 </html>
