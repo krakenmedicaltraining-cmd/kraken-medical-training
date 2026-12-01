@@ -176,7 +176,7 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
           <div class="simulation-meta">
             <span>${escape(item.category)}</span>
             <span>${escape(item.difficulty)}</span>
-            <span>${Number(item.minutes || 10)} min</span>
+            <span>${Number(item.minutes || 10)} min</span>${item.standalone?`<span>${item.access_type==="paid"?"£"+(item.price_pence/100).toFixed(2):item.access_type==="members_only"?"Members only":"Free"}</span>`:""}
           </div>
 
           <p class="simulation-description">${escape(description)}</p>
@@ -225,7 +225,7 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
   async function load() {
     const results = await Promise.allSettled([
       (async()=>{const courses=await getPublicCoursesOnline();return deduplicate([...courses.flatMap(course=>[...legacyCourse(course),...embedded(course)]),...await lessonTable(courses)])})(),
-      (async()=>{const result=await supabaseClient.from("simulations").select("*").eq("status","published");if(result.error)throw result.error;return (result.data||[]).sort((a,b)=>Number(b.featured)-Number(a.featured)||String(b.created_at).localeCompare(String(a.created_at))).map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description}))})()
+      (async()=>{const result=await supabaseClient.from("simulations").select("id,title,summary,description,objectives,instructions,thumbnail,screenshots,category,difficulty,minutes,orientation,status,featured,created_at,game_width,game_height,access_type,price_pence,currency").eq("status","published");if(result.error)throw result.error;return (result.data||[]).sort((a,b)=>Number(b.featured)-Number(a.featured)||String(b.created_at).localeCompare(String(a.created_at))).map(x=>({...x,standalone:true,key:x.id,description:x.summary||x.description}))})()
     ]);
     simulations=results.flatMap(x=>x.status==="fulfilled"?x.value:[]).sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
     if(results[1].status==="rejected"){const e=results[1].reason;console.error(e);loadWarning="Standalone simulations could not load: "+(e.message||String(e));}
