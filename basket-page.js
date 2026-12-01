@@ -19,8 +19,8 @@
     const resources=resourceIds.length?await supabaseClient.from("kraken_library_catalogue").select("*").in("id",resourceIds):{data:[]};
     if(resources.error){msg.textContent="Could not verify library prices.";return;}
     available.push(...(resources.data||[]).filter(r=>r.private_drive&&r.access_type==="paid"&&Number(r.price_pence)>=50).map(r=>({...r,type:"resource"})));
-    const total=available.reduce((n,c)=>n+Number(c.price_pence),0);
-    $("basketItems").innerHTML=available.map(c=>'<article class="basket-item"><div><h2>'+esc(c.title)+'</h2><small>'+(c.type==="resource"?"Library download":"One-off course access")+'</small></div><strong>'+fmt(c.price_pence)+'</strong><button type="button" data-remove="'+esc(c.id)+'" data-type="'+c.type+'">Remove</button></article>').join("")+(available.length!==entries.length?entries.filter(e=>!available.some(c=>c.id===e.id&&c.type===e.type)).map(e=>'<article class="basket-item"><div>Unavailable '+e.type+'</div><button data-remove="'+esc(e.id)+'" data-type="'+e.type+'">Remove</button></article>').join(''):"");
+    const simIds=entries.filter(x=>x.type==="simulation").map(x=>x.id);const sims=simIds.length?await supabaseClient.from("simulations").select("id,title,price_pence,access_type,status,currency").in("id",simIds):{data:[]};if(sims.error){msg.textContent="Could not verify simulation prices.";return;}available.push(...(sims.data||[]).filter(s=>s.status==="published"&&s.access_type==="paid"&&s.currency==="gbp"&&s.price_pence>=50).map(s=>({...s,type:"simulation"})));const total=available.reduce((n,c)=>n+Number(c.price_pence),0);
+    $("basketItems").innerHTML=available.map(c=>'<article class="basket-item"><div><h2>'+esc(c.title)+'</h2><small>'+(c.type==="resource"?"Library download":c.type==="simulation"?"Simulation access":"One-off course access")+'</small></div><strong>'+fmt(c.price_pence)+'</strong><button type="button" data-remove="'+esc(c.id)+'" data-type="'+c.type+'">Remove</button></article>').join("")+(available.length!==entries.length?entries.filter(e=>!available.some(c=>c.id===e.id&&c.type===e.type)).map(e=>'<article class="basket-item"><div>Unavailable '+e.type+'</div><button data-remove="'+esc(e.id)+'" data-type="'+e.type+'">Remove</button></article>').join(''):"");
     $("basketTotal").textContent=fmt(total);
     $("basketItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>KrakenBasket.remove(b.dataset.remove,b.dataset.type));
     btn.disabled=!available.length||available.length!==entries.length;
@@ -34,7 +34,7 @@
       if(!auth.data?.session?.access_token){location.href=loginUrl;return}
       const response=await fetch("https://kraken-payments.krakenmedicaltraining.workers.dev/api/create-basket-checkout-session",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+auth.data.session.access_token},
-        body:JSON.stringify({course_ids:available.filter(x=>x.type==="course").map(x=>x.id),resource_ids:available.filter(x=>x.type==="resource").map(x=>x.id)})
+        body:JSON.stringify({course_ids:available.filter(x=>x.type==="course").map(x=>x.id),resource_ids:available.filter(x=>x.type==="resource").map(x=>x.id),simulation_ids:available.filter(x=>x.type==="simulation").map(x=>x.id)})
       });
       const body=await response.json();
       if(!response.ok)throw Error(body.error||"Checkout unavailable");
@@ -73,7 +73,7 @@
           const items=await supabaseClient.from("kraken_order_items").select("item_reference,item_type,title_snapshot").eq("order_id",result.data.id);
           if(!items.error&&items.data?.length){
             items.data.forEach(x=>KrakenBasket.remove(x.item_reference,x.item_type));
-            msg.textContent="Payment confirmed! Courses are in your dashboard and resources in the library.";
+            msg.textContent="Payment confirmed! Courses are in your dashboard, resources in the library and simulations in Kraken Sim.";
             await showDownloads(items.data,sessionId);
             break;
           }
