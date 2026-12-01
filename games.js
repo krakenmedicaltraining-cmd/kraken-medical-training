@@ -1,4 +1,5 @@
 "use strict";
+function simulationImageUrl(value){try{const u=new URL(String(value||"").trim());if(u.protocol!=="https:")return "";if(u.hostname==="drive.google.com"){const id=u.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1]||u.searchParams.get("id");if(!id||! /^[\w-]+$/.test(id))return "";const out=new URL("https://drive.google.com/thumbnail");out.searchParams.set("id",id);out.searchParams.set("sz","w1600");if(u.searchParams.has("resourcekey"))out.searchParams.set("resourcekey",u.searchParams.get("resourcekey"));return out.href}return u.href}catch{return ""}}
 
 (() => {
   const $ = selector => document.querySelector(selector);
@@ -167,7 +168,7 @@
     const description = String(item.description || "").trim() ||
       "Enter this interactive scenario and put your clinical decision-making to the test.";
 
-    const art = item.thumbnail ? `<img class="ks-image" src="${escape(item.thumbnail)}" alt="" loading="lazy">` : "";
+    const art = simulationImageUrl(item.thumbnail) ? `<img class="ks-image" src="${escape(simulationImageUrl(item.thumbnail))}" alt="" loading="lazy">` : "";
     return `
       <article class="card simulation-card">
         <div class="simulation-art"><div class="ks-placeholder" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 12h6M10 9v6M16 10h1M18 14h1"/></svg><strong>KRAKEN SIM</strong><small>INTERACTIVE SCENARIO</small></div>${art}</div>
