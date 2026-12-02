@@ -50,6 +50,13 @@
     const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download=response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1]||"resource-download";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
+  async function showPurchasedSimulations(items,sessionId,userId){
+    const ids=items.filter(x=>x.item_type==="simulation").map(x=>x.item_reference);if(!ids.length)return;
+    const q=await supabaseClient.from("simulation_purchases").select("simulation_id").eq("learner_id",userId).eq("stripe_checkout_session_id",sessionId).eq("status","paid").in("simulation_id",ids);
+    const panel=document.createElement("section");panel.className="basket-summary";panel.style.marginBottom="20px";const h=document.createElement("h2");h.textContent="Your purchased simulations";h.style.color="white";panel.append(h);
+    const owned=new Set((q.data||[]).map(x=>x.simulation_id));for(const item of items.filter(x=>x.item_type==="simulation"&&owned.has(x.item_reference))){const a=document.createElement("a");a.href="simulation.html?id="+encodeURIComponent(item.item_reference);a.textContent="Open "+item.title_snapshot+" →";a.style.display="block";a.style.padding="12px 0";panel.append(a);}
+    if(q.error||owned.size<new Set(ids).size){const p=document.createElement("p");p.textContent="Some simulation access is still being verified. Check your Learner Hub shortly.";panel.append(p)}const hub=document.createElement("a");hub.href="dashboard.html#mySimulationsSection";hub.textContent="View my simulations in Learner Hub";panel.append(hub);$("basketItems").before(panel);
+  }
   async function showDownloads(items,sessionId){
     const resources=items.filter(x=>x.item_type==="resource");if(!resources.length)return;
     const panel=document.createElement("section");panel.className="basket-summary";panel.style.marginBottom="20px";
@@ -74,6 +81,7 @@
           if(!items.error&&items.data?.length){
             items.data.forEach(x=>KrakenBasket.remove(x.item_reference,x.item_type));
             msg.textContent="Payment confirmed! Courses are in your dashboard, resources in the library and simulations in Kraken Sim.";
+            await showPurchasedSimulations(items.data,sessionId,auth.data.session.user.id);
             await showDownloads(items.data,sessionId);
             break;
           }
