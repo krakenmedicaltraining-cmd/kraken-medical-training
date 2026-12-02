@@ -5,7 +5,7 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
   const $ = selector => document.querySelector(selector);
   const escape = value => escapeHtml(String(value ?? ""));
   let simulations = [];
-  let activeCategory = "";
+  let activeCategory = ""; let recent=[], popularity=[], owned=new Set(), allowed=new Set();
   let loadWarning = ""; const favourites=new Set(); let favReady=false;
 
   const normaliseUrl = url => String(url || "").trim();
@@ -176,15 +176,15 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
           <div class="simulation-meta">
             <span>${escape(item.category)}</span>
             <span>${escape(item.difficulty)}</span>
-            <span>${Number(item.minutes || 10)} min</span>${item.standalone?`<span>${item.access_type==="paid"?"£"+(item.price_pence/100).toFixed(2):item.access_type==="members_only"?"Members only":"Free"}</span>`:""}
+            <span>${Number(item.minutes || 10)} min</span>${item.standalone?`<span>${owned.has(item.id)?"Purchased":allowed.has(item.id)&&item.access_type!=="free"?"Access included":item.access_type==="paid"?"£"+(item.price_pence/100).toFixed(2):item.access_type==="members_only"?"Members only":"Free"}</span>`:""}
           </div>
 
           <p class="simulation-description">${escape(description)}</p>
 
           <a class="button simulation-launch"
-             href="${item.standalone ? "simulation.html?id="+encodeURIComponent(item.id) : escape(item.url)}"
-             ${item.standalone ? "" : `target="_blank" rel="noopener" data-launch-simulation="${escape(item.key)}"`}>
-            ${item.standalone ? "View simulation" : "▶ Launch simulation"}
+             href="${item.standalone ? "simulation.html?id="+encodeURIComponent(item.id) : "course.html?id="+encodeURIComponent(item.course_id)}"
+             >
+            ${item.standalone ? (allowed.has(item.id)?"Open simulation":"View simulation") : "View related course"}
           </a>
 
           ${item.standalone ? "" : `<div class="simulation-course-link">
@@ -204,9 +204,11 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
       const haystack = [item.title,item.course_title,item.category,item.description,item.difficulty]
         .join(" ").toLowerCase();
 
-      return (!activeCategory || item.category === activeCategory) && haystack.includes(search);
+      const difficulty=$("#difficultyFilter").value, access=$("#accessFilter").value, duration=$("#durationFilter").value;
+      return (!activeCategory || item.category === activeCategory) && haystack.includes(search) && (!difficulty||item.difficulty===difficulty) && (!access||(item.standalone&&item.access_type===access)) && (!duration||Number(item.minutes)<=Number(duration));
     });
 
+    renderDiscovery();
     $("#simulationCount").textContent = filtered.length + (filtered.length === 1 ? " simulation" : " simulations");
     $("#games").innerHTML = filtered.length
       ? filtered.map(card).join("")
@@ -222,6 +224,13 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
     });
   }
 
+  function renderDiscovery(){
+    const root=$("#discovery");root.replaceChildren();
+    if(activeCategory||$("#simulationSearch").value.trim()||["difficultyFilter","accessFilter","durationFilter"].some(id=>$("#"+id).value))return;
+    const standalone=simulations.filter(x=>x.standalone), map=new Map(standalone.map(x=>[x.id,x]));
+    const sections=[["Featured simulations",standalone.filter(x=>x.featured)],["Continue playing",recent.map(x=>map.get(x)).filter(Boolean)],["My simulations",standalone.filter(x=>owned.has(x.id)||favourites.has(x.id))],["Popular simulations",popularity.map(x=>map.get(x)).filter(Boolean)],["Recently added",[...standalone].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))]];
+    for(const [title,items] of sections){if(!items.length)continue;const section=document.createElement("section");section.className="ks-discovery-section";const heading=document.createElement("h2");heading.textContent=title;section.append(heading);const list=document.createElement("div");list.className="ks-discovery-list";for(const item of items.slice(0,6)){const a=document.createElement("a");a.href="simulation.html?id="+encodeURIComponent(item.id);const art=document.createElement("div");art.className="ks-discovery-art";art.textContent="KRAKEN SIM";const url=simulationImageUrl(item.thumbnail);if(url){const img=document.createElement("img");img.src=url;img.alt="";img.loading="lazy";img.onerror=()=>img.remove();art.append(img)}const name=document.createElement("strong");name.textContent=item.title;const meta=document.createElement("small");meta.textContent=owned.has(item.id)?"Purchased":allowed.has(item.id)&&item.access_type!=="free"?"Access included":item.access_type==="paid"?"£"+(item.price_pence/100).toFixed(2):item.access_type==="members_only"?"Members only":"Free";a.append(art,name,meta);list.append(a)}section.append(list);root.append(section)}
+  }
   async function load() {
     const results = await Promise.allSettled([
       (async()=>{const courses=await getPublicCoursesOnline();return deduplicate([...courses.flatMap(course=>[...legacyCourse(course),...embedded(course)]),...await lessonTable(courses)])})(),
@@ -232,14 +241,17 @@ function simulationImageUrl(value){try{const u=new URL(String(value||"").trim())
     else if(!results[1].value.length)loadWarning="No published standalone simulations returned by the database.";
     if(results[0].status==="rejected")console.warn(results[0].reason);
     buildFilters();
+    for(const value of [...new Set(simulations.map(x=>x.difficulty).filter(Boolean))].sort()){const o=document.createElement("option");o.value=value;o.textContent=value;$("#difficultyFilter").append(o)}
     render();
-    try{const rows=await window.KrakenSimLibrary.records();if(rows){rows.filter(x=>x.favourite).forEach(x=>favourites.add(x.simulation_id));favReady=true;render()}}catch(e){console.warn(e)}
+    const pop=await supabaseClient.rpc("kraken_public_simulation_popularity");if(!pop.error){popularity=(pop.data||[]).map(x=>x.simulation_id);render()}else console.warn(pop.error);
+    const auth=await supabaseClient.auth.getUser();if(auth.data?.user){const [p,a]=await Promise.all([supabaseClient.from("simulation_purchases").select("simulation_id").eq("learner_id",auth.data.user.id).eq("status","paid"),supabaseClient.rpc("kraken_my_simulation_access")]);if(!p.error)owned=new Set(p.data.map(x=>x.simulation_id));if(!a.error)allowed=new Set(a.data.map(x=>x.simulation_id));render()}
+    try{const rows=await window.KrakenSimLibrary.records();if(rows){rows.filter(x=>x.favourite).forEach(x=>favourites.add(x.simulation_id));recent=rows.filter(x=>x.last_launched).sort((a,b)=>b.last_launched.localeCompare(a.last_launched)).map(x=>x.simulation_id);favReady=true;render()}}catch(e){console.warn(e)}
   }
 
   $("#games").addEventListener("click",async e=>{const b=e.target.closest("[data-fav]");if(!b||b.disabled)return;const id=b.dataset.fav, saved=favourites.has(id);b.disabled=true;try{await window.KrakenSimLibrary.change(id,saved?"unfavourite":"favourite");if(saved)favourites.delete(id);else favourites.add(id);render();Array.from(document.querySelectorAll("[data-fav]")).find(x=>x.dataset.fav===id)?.focus()}catch(err){alert(err.message);b.disabled=false}});
-  $("#simulationSearch").addEventListener("input", render);
+  $("#simulationSearch").addEventListener("input", render); for(const id of ["difficultyFilter","accessFilter","durationFilter"])$("#"+id).addEventListener("change",render);
 
-  $("#simulationReset").addEventListener("click",()=>{activeCategory="";$("#simulationSearch").value="";buildFilters();render();});
+  $("#simulationReset").addEventListener("click",()=>{activeCategory="";$("#simulationSearch").value="";for(const id of ["difficultyFilter","accessFilter","durationFilter"])$("#"+id).value="";buildFilters();render();});
   load().catch(error => {
     console.error(error);
     $("#games").innerHTML = `<div class="empty-panel">${escape(error.message)}</div>`;
