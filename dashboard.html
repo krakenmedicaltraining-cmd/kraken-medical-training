@@ -43,7 +43,7 @@ body.kraken-mission-page{background:#f6f9f6;color:#102b35}.kraken-mission-page m
       <h1 id="welcome">My Mission</h1>
       <p>Your courses, progress, activity, certificates and achievements in one place.</p>
     </section>
-    <nav class="km-quick" aria-label="Learner Hub sections"><a href="#continueLearning">Continue learning</a><a href="#myTrainingSection">Classroom bookings</a><a href="#myCertificates">Certificates</a><a href="#purchasedCoursesSection">Purchased courses</a><a href="#achievements">Achievements</a><a href="#membershipSection">Membership</a><a href="#purchaseHistorySection">Purchase history</a></nav>
+    <nav class="km-quick" aria-label="Learner Hub sections"><a href="#mySimulationsSection">My simulations</a><a href="#continueLearning">Continue learning</a><a href="#myTrainingSection">Classroom bookings</a><a href="#myCertificates">Certificates</a><a href="#purchasedCoursesSection">Purchased courses</a><a href="#achievements">Achievements</a><a href="#membershipSection">Membership</a><a href="#purchaseHistorySection">Purchase history</a></nav>
     <section class="section" id="announcementSection" hidden>
       <div class="section-head"><h2>Announcements</h2></div>
       <div id="dashboardAnnouncements" class="announcement-grid"></div>
@@ -57,7 +57,7 @@ body.kraken-mission-page{background:#f6f9f6;color:#102b35}.kraken-mission-page m
       </div>
     </section>
 
-    <section class="section" id="mySimulationsSection"><div class="section-head"><div><span class="eyebrow">INTERACTIVE CLINICAL TRAINING</span><h2>My simulations</h2><p>Your favourite simulations and recently launched scenarios.</p></div><a class="small-button" href="games.html">Browse simulations</a></div><div class="panel" id="personalSimulations" aria-live="polite">Loading personal library…</div></section><section class="section" id="continueLearning">
+    <section class="section" id="mySimulationsSection"><div class="section-head"><div><span class="eyebrow">INTERACTIVE CLINICAL TRAINING</span><h2>My simulations</h2><p>Your purchased simulations, favourites and recently launched scenarios.</p></div><a class="small-button" href="games.html">Browse simulations</a></div><div class="panel" id="personalSimulations" aria-live="polite">Loading personal library…</div></section><section class="section" id="continueLearning">
       <div class="section-head">
         <h2>Continue learning</h2>
         <a class="small-button" href="courses.html">Browse CPD courses</a>
@@ -157,5 +157,5 @@ for(const [id,label,selector] of configs){
  new MutationObserver(apply).observe(root,{childList:true,subtree:true,characterData:true});apply();
 }
 })();</script>
-<script src="simulation-library.js?v=25.1.11"></script><script src="simulation-milestones.js?v=25.1.12"></script></body>
+<script src="simulation-library.js?v=25.1.18"></script><script src="simulation-milestones.js?v=25.1.12"></script></body>
 </html>
