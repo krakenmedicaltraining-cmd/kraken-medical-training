@@ -199,3 +199,5 @@
  window.addEventListener("kraken:basket",render);window.addEventListener("kraken:basket-added",()=>{open(true);render()});window.addEventListener("storage",render);render();
  };if(document.readyState==="complete")start().catch(console.error);else window.addEventListener("load",()=>start().catch(console.error),{once:true});
 })();
+
+;(()=>{if(!document.querySelector("[data-kraken-site-nav],[data-kraken-nav]")||/admin|command-centre/i.test(location.pathname))return;const s=document.createElement("script");s.src="/kraken-privacy.js?v=25.3.3";document.head.append(s)})();
