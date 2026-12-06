@@ -1483,7 +1483,7 @@ function showPaidCourseCheckout(course, reason, signedIn = true) {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + session.access_token
         },
-        body: JSON.stringify({ course_id: course.id })
+        body: JSON.stringify({ course_id: course.id,legal:await KrakenCheckoutLegal('digital') })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.checkout_url ||
