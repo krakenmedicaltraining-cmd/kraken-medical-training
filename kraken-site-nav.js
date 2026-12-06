@@ -201,3 +201,5 @@
 })();
 
 ;(()=>{if(!document.querySelector("[data-kraken-site-nav],[data-kraken-nav]")||/admin|command-centre/i.test(location.pathname))return;const s=document.createElement("script");s.src="/kraken-privacy.js?v=25.3.3";document.head.append(s)})();
+
+;(()=>{if(!document.querySelector("[data-kraken-site-nav],[data-kraken-nav]")||/admin|command-centre/i.test(location.pathname)||document.getElementById("kraken-legal-footer"))return;const f=document.createElement("footer");f.id="kraken-legal-footer";f.style.cssText="padding:24px 16px 90px;background:#071b19;color:white;text-align:center;font:14px/1.6 system-ui";f.innerHTML='<p>Kraken Medical Training</p><a style="color:#55dfbd" href="/legal.html">Legal Centre</a> · <a style="color:#55dfbd" href="mailto:krakenmedicaltraining@gmail.com">Contact</a> · <button type="button" style="font:inherit;color:#55dfbd;background:none;border:0;text-decoration:underline;cursor:pointer">Privacy preferences</button>';f.querySelector("button").onclick=()=>window.KrakenPrivacy?.open();document.body.append(f)})();
