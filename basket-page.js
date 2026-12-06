@@ -27,14 +27,16 @@
     const auth=await supabaseClient.auth.getSession();signedIn=!!auth.data?.session?.access_token;btn.textContent=signedIn?"Secure checkout with Stripe":"Sign in to checkout";
     if(available.length!==entries.length)msg.textContent="Remove unavailable items before checkout.";
   }
+  const legalPanel=document.createElement("fieldset");legalPanel.style.cssText="margin:16px 0;padding:16px;border:1px solid #77968f;border-radius:10px";legalPanel.innerHTML='<legend>Purchase agreements</legend><p data-legal-status>Loading current policies…</p><label style="display:flex;gap:10px;margin:12px 0"><input type="checkbox" data-terms><span>I accept the <a href="/legal.html#terms" target="_blank" rel="noopener">Terms and conditions</a> and <a href="/legal.html#refunds" target="_blank" rel="noopener">Refunds and cancellation policy</a>.</span></label><label style="display:flex;gap:10px;margin:12px 0"><input type="checkbox" data-early>I expressly consent to digital content being supplied immediately, before the 14-day cancellation period ends.</label><label style="display:flex;gap:10px;margin:12px 0"><input type="checkbox" data-loss>I acknowledge that I lose my statutory cancellation right for digital content once supply begins. My rights for faulty or misdescribed content remain unaffected.</label>';btn.before(legalPanel);let legalPolicies=null;try{const q=await supabaseClient.from("kraken_legal_publication").select("policy_id,policy_key,version");if(q.error||q.data.length!==10)throw Error("Policies not published");const t=q.data.find(p=>p.policy_key==="terms"),f=q.data.find(p=>p.policy_key==="refunds");if(!t||!f)throw Error("Policies unavailable");legalPolicies={terms_id:t.policy_id,refunds_id:f.policy_id};legalPanel.querySelector("[data-legal-status]").textContent="Terms "+t.version+" · Refunds "+f.version;}catch(e){legalPanel.querySelector("[data-legal-status]").textContent="Purchases are not yet available.";}
   btn.onclick=async()=>{
     btn.disabled=true;msg.textContent="Preparing secure Stripe checkout…";
     try{
       const auth=await supabaseClient.auth.getSession();
       if(!auth.data?.session?.access_token){location.href=loginUrl;return}
+      if(!legalPolicies||!["terms","early","loss"].every(k=>legalPanel.querySelector("[data-"+k+"]").checked))throw Error("Accept all purchase agreements before checkout.");
       const response=await fetch("https://kraken-payments.krakenmedicaltraining.workers.dev/api/create-basket-checkout-session",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+auth.data.session.access_token},
-        body:JSON.stringify({course_ids:available.filter(x=>x.type==="course").map(x=>x.id),resource_ids:available.filter(x=>x.type==="resource").map(x=>x.id),simulation_ids:available.filter(x=>x.type==="simulation").map(x=>x.id)})
+        body:JSON.stringify({legal:{...legalPolicies,terms_accepted:true,digital_early:true,digital_loss:true},course_ids:available.filter(x=>x.type==="course").map(x=>x.id),resource_ids:available.filter(x=>x.type==="resource").map(x=>x.id),simulation_ids:available.filter(x=>x.type==="simulation").map(x=>x.id)})
       });
       const body=await response.json();
       if(!response.ok)throw Error(body.error||"Checkout unavailable");
