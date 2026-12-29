@@ -2,6 +2,7 @@
 
 (() => {
   const ADMIN_PAGES = [
+    { href: "homepage-admin.html", label: "Homepage Builder", icon: "▧" },
     { href: "admin-hub.html", label: "Admin hub", icon: "⌂" },
     { href: "admin.html", label: "Courses", icon: "▤" },
     { href: "collections-admin.html", label: "Collections", icon: "▦" },
